@@ -2,13 +2,14 @@
 Centralized Service Logger for TTS services.
 Provides per-service install and runtime log files with consistent formatting.
 
-Log files are stored in: superfreetts_addon/user_files/log/
+Log files are stored in: <addon_root>/user_files/log/ (next to usage_log.json)
 Each service gets two files:
     - {service}_install.log  (always writes — installation events)
     - {service}_runtime.log  (controlled by debug_logging config — TTS events)
 """
 
 import os
+import shutil
 import time
 import threading
 
@@ -16,9 +17,16 @@ from . import logging_utils
 
 logger = logging_utils.get_child_logger(__name__)
 
-# Log directory (relative to this file's location)
+# Log directory: the addon root, next to usage_log.json and the config
+# backups, NOT inside the package - an update replaces the package directory.
 _ADDON_DIR = os.path.dirname(os.path.abspath(__file__))
-LOG_DIR = os.path.join(_ADDON_DIR, 'user_files', 'log')
+LOG_DIR = os.path.join(os.path.dirname(_ADDON_DIR), 'user_files', 'log')
+# Older versions wrote inside the package.  Those files are copied forward
+# once (never moved, never deleted) so a file-copy update keeps the history.
+# A real `.ankiaddon` update replaces the package directory and deletes the
+# old files before this ever runs - there is nothing to copy in that case.
+_LEGACY_LOG_DIR = os.path.join(_ADDON_DIR, 'user_files', 'log')
+_legacy_migrated = False
 
 # Maximum log file size before rotation (5 MB)
 _MAX_LOG_SIZE = 5 * 1024 * 1024
@@ -28,9 +36,44 @@ _write_lock = threading.Lock()
 
 
 def _ensure_log_dir():
-    """Create log directory if it doesn't exist."""
+    """Create log directory if it doesn't exist, then import legacy logs once."""
+    global _legacy_migrated
     if not os.path.exists(LOG_DIR):
         os.makedirs(LOG_DIR, exist_ok=True)
+    if not _legacy_migrated:
+        # Only mark it done once the copy actually succeeded: a transient
+        # failure must be retried on the next write, not lost forever.
+        if _migrate_legacy_logs():
+            _legacy_migrated = True
+
+
+def _migrate_legacy_logs():
+    """Copy ``*.log`` from the old in-package directory into :data:`LOG_DIR`.
+
+    Returns True when the migration may be considered done (including "there
+    was nothing to copy"), False when it failed and should be retried.  Copy,
+    never move or delete: the legacy directory stays valid for anyone still
+    reading it, and a failed copy must not lose the only history.
+    """
+    try:
+        if os.path.abspath(_LEGACY_LOG_DIR) == os.path.abspath(LOG_DIR):
+            return True
+        if not os.path.isdir(_LEGACY_LOG_DIR):
+            return True
+        for name in os.listdir(_LEGACY_LOG_DIR):
+            if not name.endswith('.log'):
+                continue
+            source = os.path.join(_LEGACY_LOG_DIR, name)
+            target = os.path.join(LOG_DIR, name)
+            if not os.path.isfile(source) or os.path.exists(target):
+                continue
+            shutil.copy2(source, target)
+        return True
+    except Exception as e:
+        # Warning, not debug: a user who expected yesterday's log to survive
+        # the update needs to see why it did not, and the next write retries.
+        logger.warning(f'Legacy log migration failed (will retry): {e}', exc_info=True)
+        return False
 
 
 def _rotate_if_needed(filepath):
