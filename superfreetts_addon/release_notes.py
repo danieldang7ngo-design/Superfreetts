@@ -12,7 +12,7 @@ class ReleaseNoteEntry:
 
 RELEASE_NOTES: List[ReleaseNoteEntry] = [
     ReleaseNoteEntry(
-        version="26.10.5",
+        version="26.12.0",
         title={
             "en": "Audio that completes, a bar that moves, and how to avoid throttling",
             "vi": "Audio trọn vẹn, thanh tiến trình chạy thật, và cách tránh bị giới hạn tốc độ",

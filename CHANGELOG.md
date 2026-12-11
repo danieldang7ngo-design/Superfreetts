@@ -1,6 +1,6 @@
 # Changelog
 
-## 26.10.5 - 2026-12-11
+## 26.12.0 - 2026-12-11
 
 ### English
 
@@ -11,7 +11,7 @@
 - Recommended batching (a recommendation, not a guarantee): about 100 cards per run, then wait about 5 minutes before the next run; if a run starts to crawl, wait 10-15 minutes and continue. Our 100-card runs took 49 s / 58 s / 76 s / 84 s with 9.1 % / 11.5 % / 15.4 % / 21.4 % of requests throttled, so ten 100-card runs are faster overall than one 1000-card run. A pause lowers the odds but does not remove them: 18.5 % was still measured after a 21-hour gap. The add-on retries automatically, so a throttled request costs time, not audio.
 - Logs: runtime logs moved from `<package>/user_files/log` to `<addon_root>/user_files/log`, beside `usage_log.json` and the config backups, so they survive an update that replaces the package; the old files are copied forward once (copy, not move) and the migration flag is set only after the copy succeeds.
 - Shutdown: Anki no longer prints "Exception ignored in atexit callback" on quit. Anki clears `sys.excepthook` before running atexit callbacks, and the old handler started a `threading.Thread` that died in `_make_invoke_excepthook()`; pools are now killed inline, without a thread.
-- Tests: 999 passing (1 skipped), including new regression suites for the retry queue, the WebSocket timeout and truncation guard, the progress bar and heartbeat, the log path and the process-pool exit path.
+- Tests: 1,098 passing (1 skipped), including new regression suites for the retry queue, the WebSocket timeout and truncation guard, the progress bar and heartbeat, the log path and the process-pool exit path.
 
 
 ### Tiếng Việt
@@ -23,7 +23,7 @@
 - Cách chạy đề xuất (là khuyến nghị, không phải bảo đảm): khoảng 100 thẻ mỗi lần, rồi chờ khoảng 5 phút trước lần tiếp theo; nếu một lần chạy bắt đầu chậm bất thường, chờ 10-15 phút rồi làm tiếp. Các lần chạy 100 thẻ của bọn mình mất 49 giây / 58 giây / 76 giây / 84 giây với 9,1 % / 11,5 % / 15,4 % / 21,4 % request bị giới hạn, nên mười lần 100 thẻ nhanh hơn tổng thể so với một lần 1000 thẻ. Nghỉ chỉ giảm khả năng chứ không xoá bỏ: vẫn đo được 18,5 % sau khi nghỉ 21 tiếng. Add-on tự thử lại nên request bị giới hạn chỉ tốn thời gian, không mất audio.
 - Log: log chạy chuyển từ `<package>/user_files/log` sang `<addon_root>/user_files/log`, cạnh `usage_log.json` và bản sao lưu cấu hình, nên không mất khi cập nhật thay thế thư mục package; file cũ được sao chép sang một lần (copy, không move) và cờ migration chỉ được đặt sau khi copy thành công.
 - Thoát Anki: không còn dòng "Exception ignored in atexit callback". Anki xoá `sys.excepthook` trước khi chạy các callback atexit, và handler cũ khởi động một `threading.Thread` chết trong `_make_invoke_excepthook()`; nay pool được kill ngay tại chỗ, không qua thread.
-- Test: 999 pass (1 skip), gồm các bộ hồi quy mới cho retry queue, timeout WebSocket và chặn audio cắt, thanh tiến trình và heartbeat, đường dẫn log và đường thoát của process pool.
+- Test: 1.098 pass (1 skip), gồm các bộ hồi quy mới cho retry queue, timeout WebSocket và chặn audio cắt, thanh tiến trình và heartbeat, đường dẫn log và đường thoát của process pool.
 
 ## 26.10.4 - 2026-11-14
 
