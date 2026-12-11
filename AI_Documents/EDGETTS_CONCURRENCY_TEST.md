@@ -88,3 +88,100 @@
 
 - Chạy 100+ concurrent đồng nghĩa chấp nhận rủi ro bị Microsoft giới hạn/ban IP nếu burst kéo dài — đây là lý do committed source giữ mặc định 3 cho users.
 - `build_share.py` khi build `.ankiaddon` sẽ tự reset `config.json` về defaults và không đóng gói `_local_override.py` (gitignored) → users luôn nhận mức an toàn.
+
+---
+
+## Do lai 2026-12
+
+> Do lại sau khi sửa retry/permit (branch `fix/resource-management`). Số liệu cũ ở trên (2026-08-09, `edge_tts 7.2.7`, Windows) không còn dùng để quyết định: Microsoft đã trả 429 ngay cả ở mức 3.
+
+- **Ngày:** 2026-12-09, 21:16–21:24 (+07).
+- **Máy:** AMD Ryzen 7 5800H, Linux cachyos 7.3.8-1, Python 3.14.10 (`.venv`).
+- **Addon:** 26.10.4 (chưa bump), `EDGETTS_MAX_WORKERS = 3` (không đổi trong source, không tạo `_local_override.py`).
+- **Client:** vendored `edge_tts 7.3.1` (`external/edge_tts`).
+- **Voice:** `vi-VN-HoaiMyNeural`; corpus 24 từ + 6 câu đuôi, seed 1337 (text ngắn có dấu).
+- **Lệnh chạy (đúng nguyên văn):**
+  ```
+  .venv/bin/python scripts/bench_edgetts_throughput.py --arms 3,6,12 --requests 300 \
+      --voice vi-VN-HoaiMyNeural --out /tmp/bench_edgetts.json --warmup 10 --gap 60
+  ```
+  Mỗi arm: 10 request warmup (không tính), 300 request đo, nghỉ 60 s giữa các arm. Bench gọi thẳng `Communicate.stream()` như addon, không qua cooldown/retry của service.
+
+| Arm (workers) | n | p50 (ms) | p95 (ms) | max (ms) | req/s | ok | rate_limited | closed_before_audio | timeout | max_concurrency |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 3 | 300 | 866.1 | 1355.6 | 4382.6 | 3.428 | 253 | 47 | 0 | 0 | 3 |
+| 6 | 300 | 947.1 | 1377.9 | 10634.6 | 6.283 | 233 | 66 | 0 | 0 | 6 |
+| 12 | 300 | 970.1 | 1294.6 | 3162.0 | 12.758 | 220 | 80 | 0 | 0 | 12 |
+
+Ghi chú: arm 6 còn 1 bucket `connectivity` (1 request), không có `closed_before_audio`/`timeout` trong cả 3 arm.
+
+### Ngưỡng (so với cap 3)
+
+| Tiêu chí | Ngưỡng | Cap 6 | Cap 12 |
+|---|---|---|---|
+| Throughput | ≥ 1.5× cap 3 (≥ 5.142 req/s) | 6.283 → **đạt** (1.83×) | 12.758 → **đạt** (3.72×) |
+| p95 | ≤ 1.25× cap 3 (≤ 1694.5 ms) | 1377.9 → **đạt** (1.02×) | 1294.6 → **đạt** (0.95×) |
+| 429/403 | phải bằng 0 | 66 → **KHÔNG đạt** | 80 → **KHÔNG đạt** |
+
+### Kết luận: **giu cap 3**
+
+Ngưỡng "zero 429/403" fail ở **cả ba** arm, kể cả baseline cap 3 (47/300 ≈ 15.7%). Cap 6 và cap 12 vượt hai ngưỡng còn lại, nhưng điều kiện là đồng thời (AND), nên không đủ căn cứ để nâng cap. Đây cũng là lý do không tạo `superfreetts_addon/_local_override.py`.
+
+- Ước tính cho 3 030 request ở cap 3: 3030 ÷ 3.428 ≈ **884 s (~14.7 phút)** — **CHUA KIEM CHUNG**: con số này bỏ qua retry, 429 backoff và phần second pass, nên thời gian thực của batch sẽ dài hơn.
+- Việc 429 xuất hiện ở mức 3 cho thấy giới hạn phía Microsoft hiện thấp hơn lần đo 2026-08; cơ chế retry riêng lẻ (không khóa batch) là cần thiết, không phải tối ưu hóa.
+
+
+## Pacer 2026-12-10
+
+> Đo để quyết định có bật mặc định `pacing_enabled` hay không. Gate (AND, cả hai lần đo): **429 ≤ 10 %** và **wall(có retry) của arm `on` ≤ 1,15 × arm `off`** cùng lần, `ok(on) ≥ ok(off)`, `timeout` / `closed_before_audio` không tăng.
+
+- **Ngày:** 2026-12-10, 21:06–21:36 (+07).
+- **Máy:** AMD Ryzen 7 5800H, Linux cachyos 7.3.8-1, Python 3.14.10 (`.venv`).
+- **Addon:** 26.10.4 (chưa bump), `EDGETTS_MAX_WORKERS = 3` (không đổi), vendored `edge_tts 7.3.1`.
+- **Voice:** `vi-VN-HoaiMyNeural`, seed 1337. Mỗi arm 300 request đo, 3 worker, `--retry-429 3`.
+- **Chuẩn bị:** `--self-test` **PASS** lúc 21:06 (4 tuần tự + 8 ở cap 3, có 1 × 429) — server đang trả lời.
+- **Lệnh (đúng nguyên văn):**
+  ```
+  .venv/bin/python scripts/bench_edgetts_throughput.py --workers 3 --requests 300 \
+      --retry-429 3 --pacer off --out /tmp/pacer_A_off.json
+  sleep 120
+  .venv/bin/python scripts/bench_edgetts_throughput.py --workers 3 --requests 300 \
+      --retry-429 3 --pacer on  --out /tmp/pacer_A_on.json
+  ```
+  Lần 2 đảo thứ tự (`on` trước, `off` sau) để triệt tiêu trôi budget theo giờ.
+
+Bench retry 429 đúng công thức của service (`min(15, attempt*5*uniform(0,75..1,25))`); trước bản này bench không retry nên 429 chỉ tốn ~150 ms và arm bị chặn trông "nhanh" nhất.
+
+| Lần đo | Giờ | Arm | attempts | 429 | 429 % | ok | wall (s) | p50 (ms) | p95 (ms) | pacer rate cuối | pacer waits |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 21:08 | off | 350 | không ghi* | — | 299 | **201,39** | 732,9 | 1131,9 | — | 0 |
+| 1 | 21:13 | on | 333 | không ghi* | — | 300 | **395,32** | 3493,1 | 3955,8 | 0,8 | 301 |
+| 2 | 21:26 | on | 331 | 31 | 9,4 | 299 | **361,26** | 3126,3 | 4027,4 | 0,8 | 295 |
+| 2 | 21:34 | off | 321 | 21 | 6,5 | 299 | **120,17** | 694,0 | 990,5 | — | 0 |
+
+\* Lần đo 1 chạy trước khi bench biết đếm 429 xuyên retry (`buckets` chỉ còn bucket cuối, 429 đã được retry che). Wall của lần 1 vẫn dùng được; số 429 lấy từ lần đo 2.
+
+- Bucket `connectivity`: arm `on` lần 1 **không có** (`/tmp/pacer_A_on.json`: `buckets = {"ok": 300}`); ba arm còn lại đúng 1 (`299 ok + 1 connectivity`). **Không** arm nào có `timeout`, `closed_before_audio`, `auth_403`.
+- `max_ms`: 10 642,9 ms (A_off), 4 407,4 ms (A_on), 13 216,7 ms (B_on), 10 902,7 ms (B_off). Outlier >10 s chỉ ở A_off/B_on/B_off; A_on chỉ 4,4 s. Một request chậm, không lan sang request khác.
+
+### Kết luận: **KHÔNG SHIP — giữ `pacing_enabled = False`**
+
+| Tiêu chí | Ngưỡng | Lần 1 | Lần 2 |
+|---|---|---|---|
+| 429 / attempts | ≤ 10 % | không đo được | 9,4 % → **đạt** |
+| wall (on) | ≤ 1,15 × off | 395,32 / 201,39 = **1,96×** → **KHÔNG đạt** | 361,26 / 120,17 = **3,01×** → **KHÔNG đạt** |
+| ok (on) ≥ ok (off) | ≥ | 300 ≥ 299 → đạt | 299 ≥ 299 → đạt |
+| timeout / closed_before_audio | không tăng | 0/0 → đạt | 0/0 → đạt |
+
+Pacer có tác dụng đúng như thiết kế — nó bóp rate xuống sàn `MIN_RATE = 0,8` req/s và chờ tổng 668–763 s — nhưng **không hạ được 429**: arm `on` ở lần 2 vẫn 9,4 % trong khi arm `off` ngay sau đó chỉ 6,5 %. Nghĩa là trần 429 ở đây không phải tốc độ gửi mà là budget theo key/IP (xem CHUA KIEM CHUNG #6), nên giảm tốc chỉ kéo dài wall (2–3×) mà không mua được gì.
+
+Hệ quả: `pacing_enabled` mặc định **False** trong `advanced_configuration_options` (`service_edgetts.py`), module `superfreetts_addon/edgetts_pacer.py` **giữ lại** (bench còn dùng, lần sau chỉ cần bật cờ). Người dùng có thể tự bật trong Advanced; đo lại với batch thật trước khi nghĩ tới việc đổi default.
+
+## Tái dùng kết nối — kết quả đo
+
+Kết luận: **không ship trong đợt này** (item "dùng lại kết nối" như đề bài gốc).
+
+- `Communicate.__stream()` mở `ClientSession` cho từng lượt, và `ClientResponse.close()` gọi `self._connection.close()` (`external/aiohttp/client_reqrep.py:594-605`) chứ không trả socket về pool ⇒ một `connector` dùng chung chỉ tiết kiệm DNS + tạo object.
+- Đo trên máy này: DNS `getaddrinfo` median **0,38 ms**; tạo `ClientSession` + `TCPConnector` median **0,02 ms** ⇒ **≈ 0,4 ms/request**, tức ~0,05 % của p50 ~850 ms. Dưới ngưỡng 5 % rất xa ⇒ loại.
+- Trần của mọi phương án bỏ handshake là **54,0 ms** (median TCP+TLS 5 lần; lần đầu 143,2 ms), tức ~6 % p50 — không phải 12–30 %.
+- Multi-turn (nhiều lượt SSML trên một WebSocket) **chạy được**: 3 lượt/1 socket, 241 / 233 / 231 ms, `close_code=None`. Nhưng một chunk EdgeTTS chỉ có 3 text (`batch_orchestrator.py:707`) và mỗi call chạy trong event loop riêng (`run_async_safe` → `asyncio.run`) ⇒ socket không sống qua chunk. Muốn có lợi phải đổi chunk 3 → 12 (B5-A): 9 handshake × 54 ms / 3 worker ≈ 162 ms mỗi chunk 12 text ⇒ **≈ 4,6 %** trên 880 s — vẫn dưới ngưỡng 5 % ⇒ để đợt sau, cần fork vendor + đổi chunking.
