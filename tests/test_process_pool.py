@@ -159,7 +159,7 @@ def test_register_pool_registers_atexit_hook_once(monkeypatch):
     process_pool.register_pool(dummy)
     process_pool.ensure_atexit_registration()
 
-    assert registered == [process_pool.stop_all_registered_pools]
+    assert registered == [process_pool._stop_pools_at_interpreter_exit]
 
 
 @pytest.mark.unit
@@ -172,6 +172,38 @@ def test_stop_all_registered_pools_survives_a_failing_pool(monkeypatch):
     process_pool.stop_all_registered_pools()
 
     good.stop_all.assert_called_once_with()
+
+
+@pytest.mark.unit
+def test_stop_all_registered_pools_kills_without_threads_when_finalizing(monkeypatch):
+    """atexit runs with sys.excepthook cleared: no thread may be started."""
+    pool = SherpaProcessPool("finalizing", max_processes=1)
+    pool.kill_all = MagicMock()
+    pool.stop_all = MagicMock()
+
+    def no_thread(*args, **kwargs):
+        raise RuntimeError("sys.excepthook is None")
+
+    monkeypatch.setattr(process_pool.sys, "excepthook", None)
+    monkeypatch.setattr(process_pool.threading, "Thread", no_thread)
+
+    process_pool.stop_all_registered_pools()
+
+    pool.kill_all.assert_called_once_with()
+    pool.stop_all.assert_not_called()
+
+
+@pytest.mark.unit
+def test_stop_all_registered_pools_still_uses_stop_all_normally():
+    pool = SherpaProcessPool("normal", max_processes=1)
+    pool.stop_all = MagicMock()
+    pool.kill_all = MagicMock()
+
+    assert process_pool.sys.excepthook is not None
+    process_pool.stop_all_registered_pools()
+
+    pool.stop_all.assert_called_once_with()
+    pool.kill_all.assert_not_called()
 
 
 @pytest.mark.unit
@@ -377,8 +409,8 @@ def test_stop_all_registered_pools_stops_pools_in_parallel(monkeypatch):
 
 
 @pytest.mark.unit
-def test_atexit_handler_stops_every_registered_pool(monkeypatch):
-    """The registered atexit hook stops all pools, including late ones."""
+def test_atexit_handler_kills_every_registered_pool_inline(monkeypatch):
+    """The exit hook never starts a thread: Anki has cleared sys.excepthook."""
     registered = []
     monkeypatch.setattr(process_pool.atexit, "register", registered.append)
     monkeypatch.setattr(process_pool, "_atexit_registered", False)
@@ -386,14 +418,89 @@ def test_atexit_handler_stops_every_registered_pool(monkeypatch):
     pools = [SherpaProcessPool(f"atexit-{index}", max_processes=1) for index in range(4)]
     for pool in pools:
         pool.stop_all = MagicMock()
+        pool.kill_all = MagicMock()
 
     process_pool.ensure_atexit_registration()
 
-    assert registered == [process_pool.stop_all_registered_pools]
+    assert registered == [process_pool._stop_pools_at_interpreter_exit]
     # Call the handler the interpreter would run at exit.
     registered[0]()
     for pool in pools:
-        pool.stop_all.assert_called_once_with()
+        pool.kill_all.assert_called_once_with()
+        pool.stop_all.assert_not_called()
+
+
+@pytest.mark.unit
+def test_exit_hook_does_not_even_consult_the_excepthook_precheck(monkeypatch):
+    """The real trigger (threading.Thread() raising) never enters this path."""
+    pool = SherpaProcessPool("no-thread", max_processes=1)
+    pool.kill_all = MagicMock()
+
+    def no_thread(*args, **kwargs):        # pragma: no cover - must not run
+        raise RuntimeError("sys.excepthook is None")
+
+    monkeypatch.setattr(process_pool.threading, "Thread", no_thread)
+    monkeypatch.setattr(
+        process_pool, "_interpreter_is_finalizing",
+        lambda: (_ for _ in ()).throw(AssertionError("pre-check must not run")),
+    )
+
+    process_pool._stop_pools_at_interpreter_exit()
+
+    pool.kill_all.assert_called_once_with()
+
+
+@pytest.mark.unit
+def test_graceful_stop_falls_back_inline_if_thread_creation_is_refused(monkeypatch):
+    """A teardown that clears sys.excepthook after the pre-check is still safe."""
+    pool = SherpaProcessPool("race", max_processes=1)
+    pool.stop_all = MagicMock()
+    pool.kill_all = MagicMock()
+
+    monkeypatch.setattr(process_pool, "_interpreter_is_finalizing", lambda: False)
+
+    def no_thread(*args, **kwargs):
+        raise RuntimeError("sys.excepthook is None")
+
+    monkeypatch.setattr(process_pool.threading, "Thread", no_thread)
+
+    process_pool.stop_all_registered_pools()
+
+    pool.kill_all.assert_called_once_with()
+    pool.stop_all.assert_not_called()
+
+
+@pytest.mark.skipif(os.name == "nt", reason="asserts a POSIX SIGKILL return code")
+@pytest.mark.unit
+def test_kill_all_really_kills_a_live_runner(tmp_path):
+    """M2b: exercise kill_all() against a real child, not a MagicMock."""
+    import signal
+    import sys
+
+    pool = SherpaProcessPool("live-kill", max_processes=1)
+    script = tmp_path / "runner.py"
+    script.write_text("import time\ntime.sleep(120)\n", encoding="utf-8")
+    proc = pool.get_process(sys.executable, str(script))
+    try:
+        assert proc.poll() is None
+        pid = proc.pid
+        os.kill(pid, 0)                    # alive: no exception
+
+        started = time.monotonic()
+        pool.kill_all()
+        killed_in = time.monotonic() - started
+
+        assert killed_in < 2.0
+        assert proc.wait(timeout=5) == -signal.SIGKILL
+        with pytest.raises(ProcessLookupError):
+            os.kill(pid, 0)                # the pid is gone
+        assert pool._active == set()
+        assert pool._pool == []
+        assert pool._total_spawned == 0
+    finally:
+        if proc.poll() is None:            # pragma: no cover - failure detail
+            proc.kill()
+        pool.stop_all()
 
 
 @pytest.mark.unit

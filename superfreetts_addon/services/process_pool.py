@@ -25,6 +25,7 @@ import os
 import queue
 import signal
 import subprocess
+import sys
 import threading
 import time
 import weakref
@@ -49,6 +50,26 @@ def _call_quietly(label, func, *args):
         func(*args)
     except Exception as e:
         logger.warning("%s failed: %s", label, e)
+
+
+def _interpreter_is_finalizing():
+    """True when a thread cannot be started any more (teardown in progress).
+
+    Measured trigger (Anki launch log, 2026-12-10 exit): Anki clears
+    ``sys.excepthook`` during its own shutdown and only then runs the atexit
+    callbacks.  ``threading.Thread()`` itself then raises
+    ``RuntimeError: sys.excepthook is None`` in
+    ``threading._make_invoke_excepthook`` (CPython 3.14, frame at
+    ``threading.py:945``), printed as "Exception ignored in atexit callback".
+    A bare ``atexit`` script does NOT reproduce it (its excepthook is still
+    set), so the check below is a best-effort pre-check: the atexit entry
+    point never relies on it and kills inline, and the graceful path falls
+    back to an inline kill if a Thread is refused anyway.
+    """
+    if sys.excepthook is None:
+        return True
+    is_finalizing = getattr(sys, 'is_finalizing', None)
+    return bool(is_finalizing()) if is_finalizing is not None else False
 
 
 def terminate_processes_parallel(processes, terminate=None, timeout=None):
@@ -405,7 +426,7 @@ def ensure_atexit_registration():
     with _registry_lock:
         if _atexit_registered:
             return
-        atexit.register(stop_all_registered_pools)
+        atexit.register(_stop_pools_at_interpreter_exit)
         _atexit_registered = True
 
 
@@ -422,7 +443,29 @@ def get_registered_pools():
         return list(_registered_pools)
 
 
-def stop_all_registered_pools():
+def _kill_pools_inline(pools):
+    """Kill every pool on the calling thread (atexit / interpreter teardown).
+
+    ``kill_all()`` sends SIGKILL and does not wait, which is all that is safe
+    once the process is dying.
+    """
+    for pool in pools:
+        _call_quietly(
+            "kill process pool %s" % (getattr(pool, 'name', '?'),),
+            getattr(pool, 'kill_all', pool.stop_all),
+        )
+
+
+def _stop_pools_at_interpreter_exit():
+    """atexit entry point: never start a thread, never wait.
+
+    Registered instead of the graceful function so the inline path does not
+    depend on a ``sys.excepthook`` pre-check that races Anki's own teardown.
+    """
+    stop_all_registered_pools(finalizing=True)
+
+
+def stop_all_registered_pools(finalizing=None):
     """Stop every live pool concurrently.  Safe to call repeatedly and atexit.
 
     ``shutdown()`` calls this on Anki's UI thread during profile close.  Pools
@@ -430,20 +473,39 @@ def stop_all_registered_pools():
     in sequence, so four pools x two runners could freeze the UI for ~24 s.
     Every pool now runs on its own daemon thread and the caller waits at most
     ``SHUTDOWN_JOIN_TIMEOUT_SECONDS`` in total.
+
+    ``finalizing=True`` forces the inline kill path (the atexit entry point).
+    ``None`` detects it from :func:`_interpreter_is_finalizing`.
     """
     pools = get_registered_pools()
     if not pools:
         return
+    if finalizing is None:
+        finalizing = _interpreter_is_finalizing()
+    if finalizing:
+        _kill_pools_inline(pools)
+        return
     threads = []
-    for index, pool in enumerate(pools):
-        thread = threading.Thread(
-            target=_call_quietly,
-            args=("stop process pool %s" % (getattr(pool, 'name', '?'),), pool.stop_all),
-            name="pool-registry-stop-%d" % index,
-            daemon=True,
+    try:
+        for index, pool in enumerate(pools):
+            thread = threading.Thread(
+                target=_call_quietly,
+                args=("stop process pool %s" % (getattr(pool, 'name', '?'),), pool.stop_all),
+                name="pool-registry-stop-%d" % index,
+                daemon=True,
+            )
+            thread.start()
+            threads.append(thread)
+    except RuntimeError as exc:
+        # The pre-check can lose a race against a teardown that clears
+        # sys.excepthook afterwards; Thread() then raises.  Kill inline rather
+        # than let the exception escape the shutdown hook.
+        logger.warning(
+            "pool shutdown: cannot start a thread (%s); killing %d pool(s) inline",
+            exc, len(pools),
         )
-        thread.start()
-        threads.append(thread)
+        _kill_pools_inline(pools)
+        return
     deadline = time.monotonic() + SHUTDOWN_JOIN_TIMEOUT_SECONDS
     for thread in threads:
         remaining = deadline - time.monotonic()
@@ -663,6 +725,41 @@ class SherpaProcessPool:
             except Exception:
                 logger.debug(
                     "stop_all[%s]: cleanup timer cancel failed", self.name, exc_info=True,
+                )
+        self._cleanup_timer = None
+
+    def kill_all(self):
+        """Kill every runner now, without a thread and without waiting.
+
+        Only for the atexit path: ``stop_all()`` starts one thread per
+        process and waits up to ``SHUTDOWN_JOIN_TIMEOUT_SECONDS``, and both
+        are forbidden once the interpreter is finalizing.  SIGKILL is
+        enough there - the parent is dying, so nobody can observe a
+        graceful exit, and the OS reaps the children and the pipes.
+        """
+        self._cleanup_enabled = False
+        with self._lock:
+            processes = list(self._active)
+            processes.extend(
+                proc for proc, _exe, _script, _last in self._pool
+                if proc not in self._active
+            )
+            self._active.clear()
+            self._pool = []
+            self._total_spawned = 0
+        for proc in processes:
+            try:
+                if proc.poll() is not None:
+                    continue
+            except Exception:
+                pass
+            _call_quietly("kill runner process", proc.kill)
+        if self._cleanup_timer:
+            try:
+                self._cleanup_timer.cancel()
+            except Exception:
+                logger.debug(
+                    "kill_all[%s]: cleanup timer cancel failed", self.name, exc_info=True,
                 )
         self._cleanup_timer = None
 
