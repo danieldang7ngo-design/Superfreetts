@@ -398,6 +398,7 @@
   "progress_eta": "ETA: {0}",
   "progress_speed": "Speed: {0} notes/min",
   "progress_help_esc": "Press ESC to cancel",
+  "progress_chunk_wait": "Still generating current chunk · {0}s",
   "progress_phase_label": "Phase: {0}",
   "piper_setup_title": "Piper TTS Engine Setup",
   "piper_setup_ready": "Ready to install Piper TTS Engine (Original Subprocess).",

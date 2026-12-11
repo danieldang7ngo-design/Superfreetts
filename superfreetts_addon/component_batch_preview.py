@@ -365,9 +365,16 @@ class BatchPreview(component_common.ComponentBase):
         
         # Add enhanced progress widget
         self.enhanced_progress_widget = batch_progress_ui.BatchProgressWidget(
-            cancel_callback=self.stop_button_pressed
+            cancel_callback=self.stop_button_pressed,
+            lang=self.hypertts.get_ui_language()
         )
         progress_layout.addWidget(self.enhanced_progress_widget)
+
+        # One-second heartbeat: refreshes elapsed/ETA while a slow chunk runs,
+        # so the progress panel never looks frozen between chunk completions.
+        self.progress_heartbeat_timer = aqt.qt.QTimer()
+        self.progress_heartbeat_timer.setInterval(1000)
+        self.progress_heartbeat_timer.timeout.connect(self._refresh_progress_heartbeat)
         
         runningLayout.addWidget(progress_container)
         
@@ -419,17 +426,41 @@ class BatchPreview(component_common.ComponentBase):
 
     def show_not_running_stack(self):
         self.stack.setCurrentIndex(0)
+        self._stop_progress_heartbeat()
 
     def show_running_stack(self):
         self.stack.setCurrentIndex(1)
+        self._start_progress_heartbeat()
 
     def show_completed_stack(self):
         self.stack.setCurrentIndex(2)
+        self._stop_progress_heartbeat()
 
     def reset_progress_ui(self):
         if hasattr(self, 'enhanced_progress_widget'):
             self.enhanced_progress_widget.reset()
         self.show_not_running_stack()
+
+    def _start_progress_heartbeat(self) -> None:
+        timer = getattr(self, 'progress_heartbeat_timer', None)
+        if timer is not None:
+            timer.start()
+
+    def _stop_progress_heartbeat(self) -> None:
+        timer = getattr(self, 'progress_heartbeat_timer', None)
+        if timer is not None:
+            timer.stop()
+
+    def _refresh_progress_heartbeat(self) -> None:
+        widget = getattr(self, 'enhanced_progress_widget', None)
+        if widget is None:
+            return
+        try:
+            widget.refresh_stats()
+        except Exception as e:
+            logger.debug(f'[BATCH] progress heartbeat refresh failed: {e}', exc_info=True)
+        if widget.current_phase in (batch_progress_ui.BatchProgressPhase.COMPLETED, batch_progress_ui.BatchProgressPhase.CANCELLED):
+            self._stop_progress_heartbeat()
 
     def selection_changed(self):
         logger.info('selection_changed')

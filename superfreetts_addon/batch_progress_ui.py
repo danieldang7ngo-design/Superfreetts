@@ -7,6 +7,8 @@ import aqt.qt
 from typing import Optional, Callable
 from datetime import datetime, timedelta
 
+from . import i18n
+
 
 class BatchProgressPhase:
     """Enumeration of batch processing phases."""
@@ -17,6 +19,25 @@ class BatchProgressPhase:
     SAVING = "Saving to Collection"
     COMPLETED = "Completed"
     CANCELLED = "Cancelled"
+
+
+_PHASE_I18N_KEYS = {
+    BatchProgressPhase.LOADING: "progress_phase_loading",
+    BatchProgressPhase.PREPARING: "progress_phase_preparing",
+    BatchProgressPhase.DEDUPLICATING: "progress_phase_deduplicating",
+    BatchProgressPhase.GENERATING: "progress_phase_generating",
+    BatchProgressPhase.SAVING: "progress_phase_saving",
+    BatchProgressPhase.COMPLETED: "progress_phase_completed",
+    BatchProgressPhase.CANCELLED: "progress_phase_cancelled",
+}
+
+
+def phase_display_text(phase: str, lang: str) -> str:
+    """Localised display text for a phase constant (constants stay English)."""
+    key = _PHASE_I18N_KEYS.get(phase)
+    if key is None:
+        return phase
+    return i18n.get_text(key, lang)
 
 
 class BatchProgressWidget(aqt.qt.QWidget):
@@ -32,20 +53,24 @@ class BatchProgressWidget(aqt.qt.QWidget):
     - Keyboard shortcuts: ESC=cancel, R=retry
     """
     
-    def __init__(self, cancel_callback: Optional[Callable] = None):
+    def __init__(self, cancel_callback: Optional[Callable] = None, lang: Optional[str] = None):
         """
         Initialize enhanced progress widget.
         
         Args:
             cancel_callback: Function to call when cancel is requested (ESC key)
+            lang: UI language for labels; English is the fallback.
         """
         super().__init__()
         self.cancel_callback = cancel_callback
+        self.lang = lang or 'en'
         self.current_phase = BatchProgressPhase.LOADING
         self.start_time = None
         self.completed_count = 0
         self.total_count = 0
         self.phase_start_times = {}  # Track when each phase started
+        self.last_progress_at = None  # Last real progress event (for the chunk hint)
+        self.chunk_wait_threshold_seconds = 3
         
         # Colors for different phases
         self.phase_colors = {
@@ -79,7 +104,7 @@ class BatchProgressWidget(aqt.qt.QWidget):
         ]
         
         for i, phase in enumerate(phases):
-            label = aqt.qt.QLabel(phase)
+            label = aqt.qt.QLabel(phase_display_text(phase, self.lang))
             label.setAlignment(aqt.qt.Qt.AlignmentFlag.AlignCenter)
             label.setStyleSheet(self._get_phase_label_style(phase, is_current=False))
             label.setMinimumHeight(30)
@@ -120,9 +145,9 @@ class BatchProgressWidget(aqt.qt.QWidget):
         
         # Stats: Time, ETA, Speed
         stats_layout = aqt.qt.QHBoxLayout()
-        self.elapsed_label = aqt.qt.QLabel("Elapsed: 0s")
-        self.eta_label = aqt.qt.QLabel("ETA: --:--")
-        self.speed_label = aqt.qt.QLabel("Speed: -- notes/min")
+        self.elapsed_label = aqt.qt.QLabel(self._elapsed_text("0s"))
+        self.eta_label = aqt.qt.QLabel(self._eta_text("--:--"))
+        self.speed_label = aqt.qt.QLabel(self._speed_text("--"))
         
         for label in [self.elapsed_label, self.eta_label, self.speed_label]:
             label.setStyleSheet("font-size: 11px; color: #555;")
@@ -133,6 +158,13 @@ class BatchProgressWidget(aqt.qt.QWidget):
         stats_layout.addStretch()
         stats_layout.addWidget(self.speed_label)
         layout.addLayout(stats_layout)
+
+        # Shown while a single slow chunk is still being generated
+        self.chunk_label = aqt.qt.QLabel("")
+        self.chunk_label.setAlignment(aqt.qt.Qt.AlignmentFlag.AlignCenter)
+        self.chunk_label.setStyleSheet("font-size: 10px; color: #999;")
+        self.chunk_label.setVisible(False)
+        layout.addWidget(self.chunk_label)
         
         # Current phase label
         self.current_phase_label = aqt.qt.QLabel(self.current_phase)
@@ -141,7 +173,7 @@ class BatchProgressWidget(aqt.qt.QWidget):
         layout.addWidget(self.current_phase_label)
         
         # Help text for keyboard shortcuts
-        help_text = aqt.qt.QLabel("Press ESC to cancel")
+        help_text = aqt.qt.QLabel(i18n.get_text("progress_help_esc", self.lang))
         help_text.setAlignment(aqt.qt.Qt.AlignmentFlag.AlignCenter)
         help_text.setStyleSheet("font-size: 10px; color: #999;")
         layout.addWidget(help_text)
@@ -225,7 +257,7 @@ class BatchProgressWidget(aqt.qt.QWidget):
         self.progress_bar.setStyleSheet(self._get_progress_bar_style(color_hex))
         
         # Update label
-        self.current_phase_label.setText(f"Phase: {phase}")
+        self.current_phase_label.setText(i18n.get_text("progress_phase_label", self.lang).format(phase_display_text(phase, self.lang)))
     
     def update_progress(self, completed: int, total: int, start_time: datetime, total_notes: Optional[int] = None) -> None:
         """
@@ -240,31 +272,60 @@ class BatchProgressWidget(aqt.qt.QWidget):
         self.completed_count = completed
         self.total_count = total
         self.start_time = start_time
+        self.last_progress_at = datetime.now()
         
         # Update progress bar
         if total > 0:
             percentage = int((completed / total) * 100)
+            self.progress_bar.setValue(percentage)
             if total_notes is not None and total_notes != total:
                 self.progress_label.setText(f"{percentage}% ({completed}/{total} unique • {total_notes} notes)")
             else:
                 self.progress_label.setText(f"{percentage}% ({completed}/{total})")
         
         # Update statistics
-        if start_time:
-            elapsed = datetime.now() - start_time
-            self.elapsed_label.setText(self._format_time_delta("Elapsed: ", elapsed))
-            
-            # Calculate ETA
-            if completed > 0 and total > completed:
-                time_per_item = elapsed.total_seconds() / completed
-                remaining_items = total - completed
-                eta_seconds = time_per_item * remaining_items
-                self.eta_label.setText(self._format_time_delta("ETA: ", timedelta(seconds=eta_seconds)))
-                
-                # Calculate speed (items per minute)
-                if elapsed.total_seconds() > 0:
-                    speed = (completed / elapsed.total_seconds()) * 60
-                    self.speed_label.setText(f"Speed: {speed:.1f} notes/min")
+        self._refresh_time_labels()
+        self._refresh_chunk_wait_label()
+
+    def refresh_stats(self) -> None:
+        """Recompute time-based labels so the UI keeps moving between chunks."""
+        if self.start_time is None:
+            return
+        if self.current_phase in (BatchProgressPhase.COMPLETED, BatchProgressPhase.CANCELLED):
+            return
+        self._refresh_time_labels()
+        self._refresh_chunk_wait_label()
+
+    def _refresh_time_labels(self) -> None:
+        if self.start_time is None:
+            return
+        elapsed = datetime.now() - self.start_time
+        self.elapsed_label.setText(self._elapsed_text(self._format_duration(elapsed)))
+        if self.completed_count > 0 and self.total_count > self.completed_count:
+            time_per_item = elapsed.total_seconds() / self.completed_count
+            eta_seconds = time_per_item * (self.total_count - self.completed_count)
+            self.eta_label.setText(self._eta_text(self._format_duration(timedelta(seconds=eta_seconds))))
+            if elapsed.total_seconds() > 0:
+                speed = (self.completed_count / elapsed.total_seconds()) * 60
+                self.speed_label.setText(self._speed_text(f"{speed:.1f}"))
+
+    def _refresh_chunk_wait_label(self) -> None:
+        wait_seconds = 0
+        if self.last_progress_at is not None:
+            wait_seconds = int(max(0.0, (datetime.now() - self.last_progress_at).total_seconds()))
+        waiting = self.total_count > self.completed_count and wait_seconds >= self.chunk_wait_threshold_seconds
+        if waiting:
+            self.chunk_label.setText(i18n.get_text("progress_chunk_wait", self.lang).format(wait_seconds))
+        self.chunk_label.setVisible(waiting)
+
+    def _elapsed_text(self, duration: str) -> str:
+        return i18n.get_text("progress_elapsed", self.lang).format(duration)
+
+    def _eta_text(self, duration: str) -> str:
+        return i18n.get_text("progress_eta", self.lang).format(duration)
+
+    def _speed_text(self, speed: str) -> str:
+        return i18n.get_text("progress_speed", self.lang).format(speed)
 
     def set_status_text(self, status_text: Optional[str]) -> None:
         """Show a translated status message under the progress stats."""
@@ -276,39 +337,44 @@ class BatchProgressWidget(aqt.qt.QWidget):
         self.start_time = None
         self.completed_count = 0
         self.total_count = 0
+        self.last_progress_at = None
         self.phase_start_times.clear()
         for phase, label in self.phase_labels.items():
             label.setStyleSheet(self._get_phase_label_style(phase, is_current=False))
         self.progress_bar.setValue(0)
         self.progress_bar.setStyleSheet(self._get_progress_bar_style())
         self.progress_label.setText("0%")
-        self.elapsed_label.setText("Elapsed: 0s")
-        self.eta_label.setText("ETA: --:--")
-        self.speed_label.setText("Speed: -- notes/min")
-        self.current_phase_label.setText(self.current_phase)
+        self.elapsed_label.setText(self._elapsed_text("0s"))
+        self.eta_label.setText(self._eta_text("--:--"))
+        self.speed_label.setText(self._speed_text("--"))
+        self.chunk_label.setText("")
+        self.chunk_label.setVisible(False)
+        self.current_phase_label.setText(phase_display_text(self.current_phase, self.lang))
     
-    def _format_time_delta(self, prefix: str, delta: timedelta) -> str:
-        """Format a timedelta as human-readable time."""
+    def _format_duration(self, delta: timedelta) -> str:
+        """Format a timedelta as human-readable time (without a label prefix)."""
         total_seconds = int(delta.total_seconds())
         hours = total_seconds // 3600
         minutes = (total_seconds % 3600) // 60
         seconds = total_seconds % 60
         
         if hours > 0:
-            return f"{prefix}{hours}h {minutes}m {seconds}s"
+            return f"{hours}h {minutes}m {seconds}s"
         elif minutes > 0:
-            return f"{prefix}{minutes}m {seconds}s"
+            return f"{minutes}m {seconds}s"
         else:
-            return f"{prefix}{seconds}s"
+            return f"{seconds}s"
     
     def set_completed(self) -> None:
         """Mark processing as completed."""
         self.set_phase(BatchProgressPhase.COMPLETED)
+        self.chunk_label.setVisible(False)
         self.progress_bar.setValue(100)
         self.progress_label.setText("100%")
     
     def set_cancelled(self) -> None:
         """Mark processing as cancelled."""
         self.set_phase(BatchProgressPhase.CANCELLED)
+        self.chunk_label.setVisible(False)
         for label in self.phase_labels.values():
             label.setStyleSheet("background-color: #ecf0f1; color: #666; border: 1px solid #bdc3c7;")

@@ -382,6 +382,7 @@
   "progress_eta": "Dự kiến còn: {0}",
   "progress_speed": "Tốc độ: {0} thẻ/phút",
   "progress_help_esc": "Nhấn ESC để hủy",
+  "progress_chunk_wait": "Đang tạo đoạn hiện tại · {0}s",
   "progress_phase_label": "Giai đoạn: {0}",
   "piper_setup_title": "Cấu hình Engine Piper TTS",
   "piper_setup_ready": "Sẵn sàng cài đặt Engine Piper TTS (Original Subprocess).",
