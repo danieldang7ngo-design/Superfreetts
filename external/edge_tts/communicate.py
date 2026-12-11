@@ -50,6 +50,25 @@ _SSL_CTX = ssl.create_default_context(cafile=certifi.where())
 logger = logging.getLogger(__name__)
 
 
+# SFTTS PATCH — keep when updating vendor.
+# Upstream 7.3.1 sets sock_read on the ClientSession only; aiohttp does NOT
+# apply that to WebSocket reads, so ws_connect() falls back to
+# ClientWSTimeout(ws_receive=None) and a silent server blocks the read forever
+# (the add-on's 180 s asyncio.wait_for was the only thing ending it).  Passing
+# the timeout to ws_connect makes "server went quiet" a normal, retryable
+# timeout.
+def _ws_receive_timeout(seconds):
+    """kwargs for ``ws_connect`` that bound the WebSocket receive."""
+    client_ws_timeout = getattr(aiohttp, "ClientWSTimeout", None)
+    if client_ws_timeout is not None:
+        try:
+            return {"timeout": client_ws_timeout(ws_receive=seconds, ws_close=10.0)}
+        except TypeError:  # pragma: no cover - defensive, unknown aiohttp build
+            pass
+    # aiohttp without ClientWSTimeout (older vendored builds).
+    return {"receive_timeout": seconds}
+
+
 def get_headers_and_data(
     data: bytes, header_length: int
 ) -> Tuple[Dict[bytes, bytes], bytes]:
@@ -370,6 +389,9 @@ class Communicate:
             sock_connect=connect_timeout,
             sock_read=receive_timeout,
         )
+        # SFTTS PATCH — keep when updating vendor.  Kept on the instance so
+        # __stream() can hand it to ws_connect() (see _ws_receive_timeout).
+        self.receive_timeout = receive_timeout
 
         # Validate the connector parameter.
         if connector is not None and not isinstance(connector, aiohttp.BaseConnector):
@@ -459,6 +481,11 @@ class Communicate:
         # from the websocket. This is so we can raise an exception if we
         # don't receive any audio data.
         audio_was_received = False
+        # SFTTS PATCH — keep when updating vendor.  Server-side close (1006
+        # after 2-3 s of overload) ends the async-for without turn.end; the
+        # bytes collected so far are a truncated mp3, which used to be cached
+        # and replayed forever (the cache key is the text).
+        turn_ended = False
 
         # Create a new connection to the service.
         async with aiohttp.ClientSession(
@@ -473,6 +500,7 @@ class Communicate:
             proxy=self.proxy,
             headers=DRM.headers_with_muid(WSS_HEADERS),
             ssl=_SSL_CTX,
+            **_ws_receive_timeout(self.receive_timeout),
         ) as websocket:
             await send_command_request()
 
@@ -499,6 +527,7 @@ class Communicate:
                         # Compute inter-chunk offset from actual CBR
                         # audio bytes (see __compensate_offset).
                         self.__compensate_offset()
+                        turn_ended = True
                         break
                     elif path not in (b"response", b"turn.start"):
                         raise UnknownResponse("Unknown path received")
@@ -565,6 +594,24 @@ class Communicate:
                 raise NoAudioReceived(
                     "No audio was received. Please verify that your parameters are correct."
                 )
+
+            # SFTTS PATCH — keep when updating vendor.  Bytes without turn.end
+            # are a truncated stream: raise instead of returning a partial mp3.
+            # aiohttp swallows the server's 1006 close into StopAsyncIteration
+            # and keeps it in ws.close_code, so attach it (and the byte count)
+            # to the exception: without this the caller cannot tell a 1006
+            # truncation from "the service returned nothing".
+            if not turn_ended:
+                close_code = getattr(websocket, "close_code", None)
+                error = NoAudioReceived(
+                    "Audio was received but the turn never ended "
+                    f"({self.state['chunk_audio_bytes']} bytes before close); "
+                    "the stream was truncated by the service."
+                )
+                if isinstance(close_code, int):
+                    setattr(error, "code", close_code)
+                setattr(error, "audio_bytes", self.state["chunk_audio_bytes"])
+                raise error
 
     async def stream(
         self,

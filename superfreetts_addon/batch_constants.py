@@ -106,10 +106,12 @@ IPC_ACQUIRE_TIMEOUT_SECONDS: Final[float] = 300.0
 # would be cancelled.
 BATCH_STALL_TIMEOUT_SECONDS: Final[int] = 180
 
-# Per-request timeout for EdgeTTS. Raised to 120s because Vietnamese and other
-# non-English text with diacritics can take significantly longer on Microsoft's
-# server (multi-segment SSML, each with its own WebSocket round-trip).
-# Set back to 30s if you prefer quick failure and rely on the retry mechanism.
+# Per-request timeout for EdgeTTS: the absolute budget one text may spend on
+# Microsoft's server across all attempts (Vietnamese and other non-English text
+# with diacritics needs multi-segment SSML, each with its own WebSocket
+# round-trip).  A single attempt is separately capped at 60 s in
+# service_edgetts.DEFAULT_EDGE_ATTEMPT_TIMEOUT_SECONDS, so a silent server can
+# no longer hold a worker for the whole budget four times.
 EDGETTS_TASK_TIMEOUT_SECONDS: Final[int] = 180
 
 # Crash-recovery checkpoint cadence: notes between atomic checkpoint writes.

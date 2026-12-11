@@ -28,6 +28,8 @@ from . import source_text_resolver
 from . import batch_executor
 from . import batch_constants
 from . import text_utils
+from . import edgetts_metrics
+from . import edgetts_pacer
 
 logger = logging_utils.get_child_logger(__name__)
 
@@ -398,6 +400,30 @@ class BatchOrchestrator:
         return dedup_map
 
     def _execute_unique_tasks_unified(self, tasks: List[Dict], dedup_map: Dict, batch_status: Any, checkpoint: Any = None) -> Dict[Any, Tuple]:
+        """Run the unique tasks, always closing the EdgeTTS metrics run."""
+        metrics_run = edgetts_metrics.start_batch(unique_tasks=len(dedup_map), note_count=len(tasks))
+        # The pacer is process-wide, so a batch must clear the previous
+        # batch's rate before any chunk starts sending.
+        edgetts_pacer.pacer.reset(
+            unique_tasks=len(dedup_map),
+            burst=float(batch_constants.EDGETTS_MAX_WORKERS),
+        )
+        try:
+            return self._execute_unique_tasks_unified_inner(
+                tasks, dedup_map, batch_status, checkpoint, metrics_run
+            )
+        finally:
+            # finish_batch is not allowed to be skipped by a raise between
+            # start_batch and the return, or the run line is lost and _batch
+            # stays set for the next batch.  The pacer is cleared only after
+            # the record is composed: the record needs this batch's pacing
+            # numbers, and the next call must not inherit them.
+            try:
+                edgetts_metrics.finish_batch(metrics_run)
+            finally:
+                edgetts_pacer.pacer.reset()
+
+    def _execute_unique_tasks_unified_inner(self, tasks: List[Dict], dedup_map: Dict, batch_status: Any, checkpoint: Any, metrics_run) -> Dict[Any, Tuple]:
         # Preview generation has no apply phase, so no checkpoint is needed.
         checkpoint = checkpoint or batch_executor.NullCheckpoint()
         lang = self.hypertts.get_ui_language()
@@ -406,6 +432,10 @@ class BatchOrchestrator:
         unique_count = len(dedup_map)
         engine_groups = {}
         cache_hit_count = 0
+        # EdgeTTS metrics count only the tasks this engine will serve.
+        edge_task_count = 0
+        edge_note_count = 0
+        edge_cache_hits = 0
 
         for dedup_key, task_indices in dedup_map.items():
             if not batch_status.must_continue:
@@ -414,6 +444,12 @@ class BatchOrchestrator:
             task_idx = task_indices[0]
             task_data = tasks[task_idx]
             chosen_voice = task_data.get('chosen_voice')
+            service_name = self.executor.detect_service(task_data)
+            if service_name == 'EdgeTTS':
+                # Counted before the cache branch so a cached EdgeTTS task is
+                # still an EdgeTTS task; a Kokoro/Piper one is not.
+                edge_task_count += 1
+                edge_note_count += len(task_indices)
 
             # Resolve disk-cache hits before grouping.  Submitting cached work
             # to an engine executor used to waste a pool slot, a process round
@@ -429,6 +465,8 @@ class BatchOrchestrator:
                     )
                     completed_count += 1
                     cache_hit_count += 1
+                    if service_name == 'EdgeTTS':
+                        edge_cache_hits += 1
                     batch_status.unique_tasks_completed = completed_count
 
                     generated_ids = []
@@ -454,13 +492,17 @@ class BatchOrchestrator:
                         logger.debug(f"[USAGE] cache hit record failed: {usage_error}")
                     continue
 
-            service_name = self.executor.detect_service(task_data)
-
             group_key = service_name
             if group_key not in engine_groups:
                 engine_groups[group_key] = []
             engine_groups[group_key].append((dedup_key, task_data, task_indices))
 
+        edgetts_metrics.set_batch_totals(
+            metrics_run,
+            unique_tasks=edge_task_count,
+            note_count=edge_note_count,
+            cache_hits=edge_cache_hits,
+        )
         if cache_hit_count:
             checkpoint.flush()
             batch_status.set_status_message(
