@@ -1,5 +1,30 @@
 # Changelog
 
+## 26.10.5 - 2026-12-11
+
+### English
+
+- EdgeTTS: missing or cut-off audio is detected and retried. A WebSocket that goes quiet is abandoned after 60 s instead of hanging until the batch timeout, and an audio stream that ends before the turn does is refused and re-fetched - the disk cache is keyed by text, so a truncated file used to be replayed as a broken mp3 forever.
+- EdgeTTS: a throttled request (HTTP 429/503) no longer freezes the batch. It used to arm the 60 s whole-batch cooldown while still holding a worker slot, so all three workers sat idle for a minute at a time; 429/503 now get a per-request capped backoff that honours Retry-After, the permit is released before the wait, one text may spend 180 s in total across attempts, and one sequential second pass retries the texts that produced no audio.
+- Progress: the batch progress bar now moves. `update_progress()` updated only the labels and never called `setValue()`, so the bar sat at 0 and jumped to 100 % at the end. It advances per finished card, elapsed time / ETA / speed refresh every second from a 1 s timer, and a hint names the current chunk when that chunk is simply slow.
+- Throttling (HTTP 429) is Microsoft's per-IP budget, not our send rate. Measured 2026-12-10: adaptive pacing gave 9.4 % 429 against 6.5 % without it, while runs took 1.96x and 3.01x longer. The add-on therefore does not slow itself down - the pacer stays off by default - and retries instead.
+- Recommended batching (a recommendation, not a guarantee): about 100 cards per run, then wait about 5 minutes before the next run; if a run starts to crawl, wait 10-15 minutes and continue. Our 100-card runs took 49 s / 58 s / 76 s / 84 s with 9.1 % / 11.5 % / 15.4 % / 21.4 % of requests throttled, so ten 100-card runs are faster overall than one 1000-card run. A pause lowers the odds but does not remove them: 18.5 % was still measured after a 21-hour gap. The add-on retries automatically, so a throttled request costs time, not audio.
+- Logs: runtime logs moved from `<package>/user_files/log` to `<addon_root>/user_files/log`, beside `usage_log.json` and the config backups, so they survive an update that replaces the package; the old files are copied forward once (copy, not move) and the migration flag is set only after the copy succeeds.
+- Shutdown: Anki no longer prints "Exception ignored in atexit callback" on quit. Anki clears `sys.excepthook` before running atexit callbacks, and the old handler started a `threading.Thread` that died in `_make_invoke_excepthook()`; pools are now killed inline, without a thread.
+- Tests: 1,098 passing (1 skipped), including new regression suites for the retry queue, the WebSocket timeout and truncation guard, the progress bar and heartbeat, the log path and the process-pool exit path.
+
+
+### Tiếng Việt
+
+- EdgeTTS: audio thiếu hoặc bị cắt được phát hiện và thử lại. WebSocket im lặng bị bỏ sau 60 giây thay vì treo tới hạn của batch, và luồng audio kết thúc trước khi hết lượt bị từ chối rồi tải lại - cache trên đĩa đánh khoá theo nội dung text nên trước đây file bị cắt được phát lại như một mp3 hỏng mãi mãi.
+- EdgeTTS: một request bị giới hạn tốc độ (HTTP 429/503) không còn làm đứng cả batch. Trước đây nó bật cooldown 60 giây cho toàn batch mà vẫn giữ chỗ worker, nên cả ba worker ngồi không cả phút; nay 429/503 chỉ chờ một khoảng backoff riêng (tôn trọng Retry-After, có trần), permit được trả trước khi chờ, mỗi text có tổng ngân sách 180 giây, và một lượt thử lại tuần tự chạy lại những text không ra audio.
+- Tiến trình: thanh tiến trình của batch giờ chạy thật. `update_progress()` chỉ cập nhật nhãn mà không gọi `setValue()`, nên thanh đứng ở 0 và nhảy tới 100 % khi xong. Nay thanh tô theo từng thẻ hoàn tất, thời gian đã chạy / dự kiến còn lại / tốc độ cập nhật mỗi giây bằng một timer 1 giây, và có dòng báo tên đoạn đang chậm khi chính đoạn đó chậm.
+- Bị giới hạn tốc độ (HTTP 429) là hạn mức của Microsoft theo IP, không phải tốc độ gửi của mình. Đo ngày 2026-12-10: bật pacer thích ứng cho 9,4 % 429 so với 6,5 % khi tắt, trong khi thời gian chạy dài gấp 1,96 lần và 3,01 lần. Vì vậy add-on không tự hãm tốc - pacer mặc định tắt - mà thử lại.
+- Cách chạy đề xuất (là khuyến nghị, không phải bảo đảm): khoảng 100 thẻ mỗi lần, rồi chờ khoảng 5 phút trước lần tiếp theo; nếu một lần chạy bắt đầu chậm bất thường, chờ 10-15 phút rồi làm tiếp. Các lần chạy 100 thẻ của bọn mình mất 49 giây / 58 giây / 76 giây / 84 giây với 9,1 % / 11,5 % / 15,4 % / 21,4 % request bị giới hạn, nên mười lần 100 thẻ nhanh hơn tổng thể so với một lần 1000 thẻ. Nghỉ chỉ giảm khả năng chứ không xoá bỏ: vẫn đo được 18,5 % sau khi nghỉ 21 tiếng. Add-on tự thử lại nên request bị giới hạn chỉ tốn thời gian, không mất audio.
+- Log: log chạy chuyển từ `<package>/user_files/log` sang `<addon_root>/user_files/log`, cạnh `usage_log.json` và bản sao lưu cấu hình, nên không mất khi cập nhật thay thế thư mục package; file cũ được sao chép sang một lần (copy, không move) và cờ migration chỉ được đặt sau khi copy thành công.
+- Thoát Anki: không còn dòng "Exception ignored in atexit callback". Anki xoá `sys.excepthook` trước khi chạy các callback atexit, và handler cũ khởi động một `threading.Thread` chết trong `_make_invoke_excepthook()`; nay pool được kill ngay tại chỗ, không qua thread.
+- Test: 1.098 pass (1 skip), gồm các bộ hồi quy mới cho retry queue, timeout WebSocket và chặn audio cắt, thanh tiến trình và heartbeat, đường dẫn log và đường thoát của process pool.
+
 ## 26.10.4 - 2026-11-14
 
 ### English

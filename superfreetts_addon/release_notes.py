@@ -12,6 +12,38 @@ class ReleaseNoteEntry:
 
 RELEASE_NOTES: List[ReleaseNoteEntry] = [
     ReleaseNoteEntry(
+        version="26.10.5",
+        title={
+            "en": "Audio that completes, a bar that moves, and how to avoid throttling",
+            "vi": "Audio trọn vẹn, thanh tiến trình chạy thật, và cách tránh bị giới hạn tốc độ",
+            "ko": "오디오가 끝까지 생성되고 진행 표시줄이 움직입니다. 속도 제한을 피하는 방법도 함께.",
+            "ja": "音声が最後まで生成され、進行バーが動きます。制限を避けるコツも。",
+            "zh-CN": "音频完整生成、进度条真正移动，以及如何避免被限流",
+            "zh-TW": "音訊完整產生、進度條真正移動，以及如何避免被限流",
+            "sv": "Ljud som blir klart, en mätare som rör sig och hur du undviker strypning",
+        },
+        bullets={
+            "en": [
+                "Missing or cut-off audio is caught and retried: a connection that goes quiet is now given up after 60 seconds instead of hanging, and a half-received audio file is fetched again instead of being kept as a broken mp3 for good.",
+                "A throttled request no longer stops the batch: one too-many-requests answer from Microsoft used to pause every worker for a minute; now only that request waits and retries.",
+                "The progress bar moves: it used to stand still and jump to the end. Elapsed time, ETA and speed now update every second, the bar fills as each card finishes, and a line tells you when the chunk being generated is simply slow.",
+                "Throttling (HTTP 429) is Microsoft's budget per internet connection, not our speed. We measured it: pacing ourselves made runs 2-3 times slower and did not produce fewer 429s, so the add-on does not slow itself down, it retries.",
+                "What helps: generate about 100 cards per run, then wait about 5 minutes before the next run. If a run starts to crawl, stop, wait 10-15 minutes and continue. Ten 100-card runs finish faster overall than one 1000-card run: our 100-card runs took 49 s, 58 s, 76 s and 84 s, with 9.1 %, 11.5 %, 15.4 % and 21.4 % of requests throttled.",
+                "To be honest: a pause makes throttling less likely, it does not remove it. We still measured 18.5 % after a 21-hour break. Because the add-on retries on its own, a throttled request costs time, not audio: one 119-card run with 18.5 % throttled still finished in 96.8 s.",
+                "Runtime logs now sit in user_files/log/ next to usage_log.json, so they survive an add-on update, and Anki no longer prints a red traceback when you quit.",
+            ],
+            "vi": [
+                "Audio thiếu hoặc bị cắt giờ được phát hiện và thử lại: kết nối im lặng được bỏ sau 60 giây thay vì treo, và file audio nhận được một nửa sẽ được tải lại thay vì bị giữ làm mp3 hỏng mãi mãi.",
+                "Một request bị giới hạn tốc độ không còn làm đứng cả batch: trước đây chỉ một câu trả lời quá nhiều request của Microsoft là mọi luồng dừng cả phút; giờ chỉ request đó chờ và thử lại.",
+                "Thanh tiến trình chạy thật: trước đây nó đứng im rồi nhảy tới cuối. Thời gian đã chạy, thời gian còn lại và tốc độ giờ cập nhật mỗi giây, thanh tiến trình tô theo từng thẻ xong, và có dòng báo khi đoạn đang tạo chỉ là chậm.",
+                "Bị giới hạn tốc độ (HTTP 429) là hạn mức của Microsoft theo địa chỉ IP, không phải do tốc độ của mình. Bọn mình đã đo: tự làm chậm lại khiến mỗi lần chạy chậm gấp 2-3 lần mà không giảm số 429, nên add-on không tự hãm tốc mà thử lại.",
+                "Cách chạy hiệu quả: tạo khoảng 100 thẻ mỗi lần, rồi chờ khoảng 5 phút trước lần sau. Nếu một lần chạy bắt đầu chậm bất thường, dừng lại, chờ 10-15 phút rồi làm tiếp. Mười lần chạy 100 thẻ nhanh hơn một lần chạy 1000 thẻ: các lần 100 thẻ của bọn mình mất 49 giây, 58 giây, 76 giây và 84 giây, với 9,1 %, 11,5 %, 15,4 % và 21,4 % request bị giới hạn.",
+                "Nói thật: nghỉ giúp giảm khả năng bị giới hạn chứ không xoá bỏ. Bọn mình vẫn đo được 18,5 % sau khi nghỉ 21 tiếng. Vì add-on tự thử lại, request bị giới hạn chỉ tốn thời gian chứ không mất audio: một lần chạy 119 thẻ với 18,5 % bị giới hạn vẫn xong sau 96,8 giây.",
+                "Log chạy giờ nằm trong user_files/log/ cạnh usage_log.json nên không mất khi cập nhật add-on, và Anki không còn in traceback đỏ khi bạn thoát.",
+            ],
+        },
+    ),
+    ReleaseNoteEntry(
         version="26.10.4",
         title={
             "en": "EdgeTTS is back, and presets keep their voice",
