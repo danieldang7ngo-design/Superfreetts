@@ -195,7 +195,3 @@ def get_child_logger(name):
         
         return root_logger.getChild(child_logger_name)
 
-
-def get_test_child_logger(name):
-    root_logger = logging.getLogger(constants.LOGGER_NAME_TEST)
-    return root_logger.getChild(name)

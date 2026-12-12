@@ -144,10 +144,6 @@ class NoPresetMappingRulesDefined(HyperTTSError):
 
 
 # template expansion errors
-class NoResultVar(HyperTTSError):
-    def __init__(self):
-        message = 'No "result" variable found. You must assign the final template output to a result variable.'
-        super().__init__(message)
 
 class TemplateExpansionError(HyperTTSError):
     def __init__(self, exception):
@@ -272,9 +268,6 @@ class BatchErrorManager():
         }
         self.iteration_count = 0
 
-    def get_batch_action_context(self, note_id):
-        return BatchActionContext(self, note_id)
-
     def report_success(self):
         self.action_stats['success'] += 1
         self.iteration_count += 1
@@ -313,10 +306,6 @@ class BatchErrorManager():
         action_html = '<br/>\n'.join(action_html_list)
         return action_html
 
-    def display_stats(self, parent):
-        # build string then display stats
-        self.error_manager.anki_utils.info_message(self.get_stats_str(), parent)
-
 
 class ErrorManager():
     def __init__(self, anki_utils):
@@ -346,6 +335,3 @@ class ErrorManager():
 
     def get_single_action_context_configurable(self, action, error_dialog_type: constants.ErrorDialogType):
         return SingleActionContextConfigurable(self, action, error_dialog_type)
-
-    def get_batch_error_manager(self, batch_action):
-        return BatchErrorManager(self, batch_action)

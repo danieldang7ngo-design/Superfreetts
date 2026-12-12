@@ -338,16 +338,3 @@ class TurboDownloader:
                     break
                 except PermissionError:
                     time.sleep(0.5)
-
-    def _legacy_report(self, count, block_size, total_size):
-        self.file_size = total_size
-        new_downloaded = count * block_size
-        diff = new_downloaded - self.downloaded_bytes
-        if diff > 0:
-            with self.lock:
-                self.downloaded_bytes = new_downloaded
-                self.last_bytes.append((time.time(), diff))
-                now = time.time()
-                while self.last_bytes and now - self.last_bytes[0][0] > 2.0:
-                    self.last_bytes.pop(0)
-        self._report_progress()

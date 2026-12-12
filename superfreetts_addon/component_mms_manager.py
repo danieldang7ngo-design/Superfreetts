@@ -652,6 +652,3 @@ class MmsInstallManager(QDialog):
         
         self.filter_languages()
 
-def show_mms_install_dialog(parent=None):
-    dialog = MmsInstallManager(parent)
-    dialog.exec()

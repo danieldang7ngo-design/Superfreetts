@@ -160,11 +160,6 @@ class DynamicSemaphore:
             self._cond.notify_all()
 
     @property
-    def max_value(self):
-        with self._cond:
-            return self._max
-
-    @property
     def in_use(self):
         with self._cond:
             return self._count

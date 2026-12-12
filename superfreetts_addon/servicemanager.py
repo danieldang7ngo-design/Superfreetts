@@ -15,8 +15,6 @@ from . import logging_utils
 from . import voice_cache
 logger = logging_utils.get_child_logger(__name__)
 
-# don't publish more than X events for a batch uuid
-COUNT_BY_BATCH_UUID = {}
 
 # Marker for "this attribute cannot be read without an instance".
 _NOT_AVAILABLE = object()
@@ -499,10 +497,6 @@ class ServiceManager():
                 service_config = configuration_model.get_service_config().get(service_name, {})
                 service.configure(service_config)
 
-    def instantiate_services(self):
-        """Legacy method for backwards compatibility. Calls instantiate_all_services()."""
-        self.instantiate_all_services()
-
     # =====================================
     # Service Access
     # =====================================
@@ -672,19 +666,6 @@ class ServiceManager():
         self.get_service_voice_list.cache_clear()
         self.locate_voice.cache_clear()
         self._voice_cache.clear()
-
-    def deserialize_voice(self, voice_data) -> voice_module.TtsVoice_v3:
-        # avoid loading voice list for services we don't need, this is particularly important for ElevenLabsCustom which does
-        # an actual query to their API
-
-        # convert voice_data to TtsVoiceId_v3
-        voice_id: voice_module.TttsVoiceId_v3 = voice_module.deserialize_voice_id_v3(voice_data)
-
-        voice_list = self.full_voice_list(single_service_name=voice_id.service)
-        voice_subset = [voice for voice in voice_list if voice.get_voice_id() == voice_id]
-        if len(voice_subset) == 0:
-            raise errors.VoiceNotFound(voice_data)
-        return voice_subset[0]
 
     @functools.lru_cache(maxsize=None)
     def locate_voice(self, voice_id: voice_module.TtsVoiceId_v3) -> voice_module.TtsVoice_v3:

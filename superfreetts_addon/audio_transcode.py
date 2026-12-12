@@ -20,14 +20,6 @@ from . import options
 
 logger = logging_utils.get_child_logger(__name__)
 
-# Services whose runner emits WAV bytes.
-_WAV_NATIVE_SERVICES = frozenset({
-    "PiperTTS", "Piper",
-    "KokoroTTS", "Kokoro",
-    "MmsTTS", "MMS",
-    "SupertonicTTS", "Supertonic",
-    "Windows", "macOS", "eSpeak-ng",
-})
 
 # Services whose output is MP3.
 _MP3_NATIVE_SERVICES = frozenset({"EdgeTTS"})

@@ -560,9 +560,6 @@ class SuperFreeTTS():
     def get_audio_filename(self, hash_str, format: options.AudioFormat):
         return self.audio_store.get_audio_filename(hash_str, format)
 
-    def get_hash_for_audio_request(self, source_text, voice_id: voice_module.TtsVoiceId_v3, options):
-        return self.audio_store.build_request_key(source_text, voice_id, options).hash()
-
     def keep_only_sound_tags(self, field_value):
         return note_audio_updater.keep_only_sound_tags(field_value)
 
@@ -649,7 +646,6 @@ class SuperFreeTTS():
     def get_configuration(self): return self.config_store.get_configuration()
     def save_configuration(self, configuration_model): return self.config_store.save_configuration(configuration_model)
     def get_client_uuid(self): return self.config_store.get_client_uuid()
-    def save_superfreetts_pro_api_key(self, api_key: str): pass  # Pro mode disabled
 
     def reconfigure_service_manager(self):
         self.orchestrator.reconfigure_service_manager()

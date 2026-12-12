@@ -227,57 +227,6 @@ class Language(enum.Enum):
     def __init__(self, lang_name):
         self.lang_name = lang_name        
 
-# maintain a smaller subset of commonly used languages
-# for chatbot purposes, trimming to the common list of languages saves tokens
-class CommonLanguage(enum.Enum):
-    af = ("Afrikaans")
-    ar = ("Arabic")
-    bg = ("Bulgarian")
-    ca = ("Catalan")
-    cs = ("Czech")
-    cy = ("Welsh")
-    da = ("Danish")
-    de = ("German")
-    el = ("Greek")
-    en = ("English")
-    eo = ("Esperanto")
-    es = ("Spanish")
-    et = ("Estonian")
-    eu = ("Basque")
-    fi = ("Finnish")
-    fil = ("Filipino")
-    fr = ("French")
-    he = ("Hebrew")
-    hi = ("Hindi")
-    hr = ("Croatian")
-    hu = ("Hungarian")
-    id_ = ("Indonesian")
-    is_ = ("Icelandic")
-    it = ("Italian")
-    iw = ("Hebrew")
-    ja = ("Japanese")
-    ko = ("Korean")
-    lt = ("Lithuanian")
-    ne = ("Nepali")
-    nl = ("Dutch")
-    no = ("Norwegian")
-    pl = ("Polish")
-    pt_pt = ("Portuguese")
-    ro = ("Romanian")
-    ru = ("Russian")
-    sk = ("Slovak")
-    sl = ("Slovenian")
-    sv = ("Swedish")
-    th = ("Thai")
-    tl = ("Filipino")
-    tr = ("Turkish")
-    uk = ("Ukrainian")
-    vi = ("Vietnamese")
-    yue = ("Cantonese")
-    zh_cn = ("Chinese")
-
-    def __init__(self, lang_name):
-        self.lang_name = lang_name        
 
 class AudioLanguage(enum.Enum):
     af_ZA = (Language.af, "Afrikaans (South Africa)")

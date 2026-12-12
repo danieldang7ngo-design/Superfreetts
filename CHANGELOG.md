@@ -1,5 +1,19 @@
 # Changelog
 
+## 26.12.2 - 2026-12-12
+
+### English
+
+- Code cleanup under the hood: unused bundled libraries and dead code were removed. Nothing about how the add-on works has changed, and all 1,098 tests still pass.
+- The file attached to this release is still the 26.12.1 package (file name: SuperFreeTTS-26.12.1-binary.ankiaddon), unchanged in content. This release mainly tidies the source code so the add-on stays easier to maintain.
+- If you already use 26.12.1, you can keep using it as it is.
+
+### Tiếng Việt
+
+- Dọn code bên trong: đã loại bỏ các thư viện đóng gói không còn dùng và code chết. Cách add-on hoạt động không thay đổi gì, và cả 1.098 test vẫn qua.
+- File tải kèm bản này vẫn là gói 26.12.1 (tên file: SuperFreeTTS-26.12.1-binary.ankiaddon), không thay đổi nội dung. Bản này chủ yếu dọn mã nguồn để sau này bảo trì dễ hơn.
+- Nếu bạn đang dùng 26.12.1 thì cứ dùng tiếp như cũ.
+
 ## 26.12.1 - 2026-12-11
 
 ### English

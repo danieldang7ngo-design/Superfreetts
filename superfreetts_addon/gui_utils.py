@@ -132,8 +132,6 @@ def configure_primary_button(button, min_height=32, min_width=100, font_size=9):
     font_large.setPointSize(font_size)
     button.setFont(font_large)
 
-# Backward compat alias
-configure_purple_button = configure_primary_button
 
 def configure_secondary_button(button, min_height=30, min_width=80, font_size=9):
     button.setProperty("cssClass", "secondaryButton")

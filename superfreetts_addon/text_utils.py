@@ -10,8 +10,6 @@ from . import logging_utils
 logger = logging_utils.get_child_logger(__name__)
 
 
-REGEXP_REALTIME_SIMPLE_TEMPLATE = r'.*<superfreetss-template\s+setting="(.*)"\s+version="([a-z1-9]*)"[^>]*>(.*)</superfreetss-template>.*'
-REGEXP_REALTIME_ADVANCED_TEMPLATE = r'.*<superfreetss-template-advanced\s+setting="(.*)"\s+version="([a-z1-9]*)"[^>]*>\n(.*)</superfreetss-template-advanced>.*'
 
 # convert characters which are problematic on SSML TTS APIs
 SSML_CONVERSION_MAP ={
@@ -33,15 +31,6 @@ SPECIAL_CHARACTER_STRIP_REGEXP = re.compile(
     r"[\/\\|_*`~^\-]"
 )
 
-def extract_template_regexp(input, regexp):
-    match_result = re.match(regexp, input, re.DOTALL)
-    if match_result == None:
-        return None, None, None
-    setting = match_result.group(1).strip()
-    version_str = match_result.group(2).strip()
-    version = constants.TemplateFormatVersion[version_str]
-    content = match_result.group(3).strip()
-    return setting, version, content
 
 
 

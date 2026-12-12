@@ -12,6 +12,55 @@ class ReleaseNoteEntry:
 
 RELEASE_NOTES: List[ReleaseNoteEntry] = [
     ReleaseNoteEntry(
+        version="26.12.2",
+        title={
+            "en": "Cleaner code, same add-on",
+            "vi": "Code gọn hơn, add-on không đổi",
+            "ko": "코드는 더 깔끔하게, 애드온은 그대로",
+            "ja": "コードはすっきり、アドオンはそのまま",
+            "zh-CN": "代码更简洁，插件行为不变",
+            "zh-TW": "程式碼更精簡，外掛行為不變",
+            "sv": "Renare kod, samma tällägg",
+        },
+        bullets={
+            "en": [
+                "Code cleanup under the hood: unused bundled libraries and dead code were removed. Nothing about how the add-on works has changed, and all 1,098 tests still pass.",
+                "The download attached to this release is still the 26.12.1 package, unchanged. This release mainly tidies the source code so the add-on stays easier to maintain.",
+                "If you already use 26.12.1, you can keep using it as it is.",
+            ],
+            "vi": [
+                "Dọn code bên trong: đã loại bỏ các thư viện đóng gói không còn dùng và code chết. Cách add-on hoạt động không thay đổi gì, và cả 1.098 test vẫn qua.",
+                "File tải kèm bản này vẫn là gói 26.12.1, không thay đổi. Bản này chủ yếu dọn mã nguồn để sau này bảo trì dễ hơn.",
+                "Nếu bạn đang dùng 26.12.1 thì cứ dùng tiếp như cũ.",
+            ],
+            "ko": [
+                "내부 코드 정리: 더 이상 쓰지 않는 번들 라이브러리와 죽은 코드를 제거했습니다. 애드온 작동 방식은 전혀 바뀌지 않았고, 1,098개 테스트도 모두 통과합니다.",
+                "이 릴리스에 첨부된 다운로드 파일은 그대로 26.12.1 패키지입니다. 이번 릴리스는 주로 소스 코드를 정리해 유지보수를 쉬운 데 목적이 있습니다.",
+                "이미 26.12.1을 쓰고 있다면 그대로 계속 쓰셔도 됩니다.",
+            ],
+            "ja": [
+                "内部コードの整理: 使われなくなった同梱ライブラリと不要なコードを削除しました。アドオンの動作は何も変わらず、1,098 件のテストもすべて通っています。",
+                "このリリースに添付されているダウンロードは、変わらず 26.12.1 のパッケージです。今回は主にソースコードを整理し、今後の保守をしやすくするためのリリースです。",
+                "すでに 26.12.1 をお使いなら、そのまま使い続けて問題ありません。",
+            ],
+            "zh-CN": [
+                "内部代码清理：移除了不再使用的内置库和无用代码。插件的工作方式没有任何变化，1,098 个测试全部通过。",
+                "此版本附带的下载文件仍是 26.12.1 的安装包，没有变化。本次发布主要是整理源代码，让后续维护更轻松。",
+                "如果你已经在用 26.12.1，可以继续照常使用。",
+            ],
+            "zh-TW": [
+                "內部程式碼清理：移除不再使用的內建程式庫與無用程式碼。外掛的運作方式完全沒有改變，1,098 個測試全部通過。",
+                "此版本附帶的下載檔案仍是 26.12.1 的安裝包，沒有變動。本次發佈主要是整理原始碼，讓後續維護更輕鬆。",
+                "如果你已经在使用 26.12.1，可以繼續照常使用。",
+            ],
+            "sv": [
+                "Kodstädning under huven: oanvända medföljande bibliotek och död kod har tagits bort. Tillägget fungerar precis som förut och alla 1 098 tester går fortfarande igenom.",
+                "Nedladdningen som hör till den här versionen är fortfarande paketet 26.12.1, oförändrat. Den här versionen städar mest källkoden så att tillägget blir lättare att underhålla.",
+                "Om du redan använder 26.12.1 kan du fortsätta med den som den är.",
+            ],
+        },
+    ),
+    ReleaseNoteEntry(
         version="26.12.1",
         title={
             "en": "Audio that completes, a bar that moves, and how to avoid throttling",

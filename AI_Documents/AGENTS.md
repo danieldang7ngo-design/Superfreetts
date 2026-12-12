@@ -52,8 +52,9 @@ Otherwise AGENTS.md covers 90% of tasks.
    Default branch `main`, push to `origin/main`.
 4. **EdgeTTS worker cap is 3**, source of truth `EDGETTS_MAX_WORKERS = 3` in
    `batch_constants.py`. Never raise this in committed source — Microsoft bans
-   IPs that burst EdgeTTS requests. `MAX_WORKER_THREADS = 20` is a *separate*
+   IPs that burst EdgeTTS requests. `MAX_WORKER_THREADS = 20` was a *separate*
    cap, for CPU-bound engines (Piper/Kokoro/MMS) only — fine to use, not EdgeTTS.
+   It was removed in 26.12.2 because nothing used it any more.
     4 code points touch worker logic if you ever change it: `batch_constants.py`
      (`EDGETTS_MAX_WORKERS`), `tts_orchestrator.py` (`build_engine_config()`
      default + clamp at line ~78), `service_edgetts.py` (runtime clamp at line

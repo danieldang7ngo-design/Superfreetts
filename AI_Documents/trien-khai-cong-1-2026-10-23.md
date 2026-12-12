@@ -1,5 +1,9 @@
 # TRIỂN KHAI CỔNG 1 — 2026-10-23
 
+> **Ghi chú 26.12.2:** một số hằng số nhắc trong tài liệu này (`TASK_TIMEOUT_SECONDS`,
+> `CHECKPOINT_APPLY_COMMIT_EVERY`, `MAX_WORKER_THREADS`) đã bị xoá ở 26.12.2 vì code
+> không còn dùng.
+
 > Ghi chú này đi kèm `HANDOFF_TIEP_THEO_2026-10-23.md`. Nó ghi lại **đã làm gì**,
 > **hành vi nào đã thay đổi** và **còn gì chưa làm** sau khi xử lý Cổng 1
 > (P1-2, P1-3 và phần kiểm thử đơn vị của P1-5). Số liệu dưới đây đo trên máy

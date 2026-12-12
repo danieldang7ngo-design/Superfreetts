@@ -9,7 +9,6 @@ logger = logging.getLogger(__name__)
 
 # Constants and Enums moved from constants_events for compatibility
 STATS_DAYS_CUTOFF = 14
-FEATURE_FLAG_DEFAULT_VALUE = 'control'
 
 class EventContext(enum.Enum):
     addon = enum.auto()
@@ -66,23 +65,6 @@ class StatsGlobal:
     def publish(self, context, event, event_mode, event_properties):
         pass
 
-    def publish_event(self, context, event, event_mode, event_properties):
-        pass
-
-    def load_feature_flags(self):
-        pass
-    
-    def report_feature_flags(self):
-        pass
-
-    def get_feature_flag_value(self, flag_key: str) -> str:
-        return 'control'
-
-    def get_feature_flag_enabled(self, flag_key: str) -> bool:
-        return False
-    
-    def init_load(self):
-        pass
 
 class StatsEvent:
     def __init__(self, context, event, event_mode):
@@ -100,4 +82,3 @@ class StatsContext:
         return StatsEvent(self.context, event, event_mode)
     def send_event(self, event, event_mode = None, properties = None):
         pass
-

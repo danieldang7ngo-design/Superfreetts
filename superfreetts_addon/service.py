@@ -3,7 +3,6 @@ import typing
 
 from . import constants
 from . import voice as voice_module
-from . import errors
 from . import logging_utils
 
 logger = logging_utils.get_child_logger(__name__)
@@ -95,12 +94,5 @@ class ServiceBase(abc.ABC):
     def configure(self, config):
         self._config = config
 
-    def get_configuration_value_mandatory(self, key):
-        value = self._config.get(key, None)
-        if value == None or (self.configuration_options()[key] == str and len(value) == 0):
-            raise errors.MissingServiceConfiguration(self.name, key)
-        return value
-
     def get_configuration_value_optional(self, key, default_value):
         return self._config.get(key, default_value)
-

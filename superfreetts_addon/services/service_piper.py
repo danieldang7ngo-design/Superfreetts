@@ -20,11 +20,6 @@ from .service_mms import (
 )
 _piper_pool = SherpaProcessPool("Piper", max_processes=2)
 
-def _get_kokoro_engine_dir():
-    try:
-        return constants.KOKORO_ENGINE_DIR
-    except AttributeError:
-        return None
 
 def _get_python_exe():
     try:

@@ -18,25 +18,18 @@ except Exception as e:
 
 # Memory usage threshold for aggressive throttling (percent)
 # If system exceeds this, batch processing will throttle aggressively
-MEMORY_THROTTLE_THRESHOLD: Final[int] = 80  # Throttle at 80% RAM usage
 
 # Garbage collection frequency (number of items between GC calls)
 # Lower = more frequent GC, higher = less frequent but more efficient
-GC_FREQUENCY_PREPARATION: Final[int] = 20   # GC every 20 notes during preparation
-GC_FREQUENCY_GENERATION: Final[int] = 5     # GC every 5 unique tasks (aggressive)
-GC_FREQUENCY_APPLICATION: Final[int] = 10   # GC every 10 notes during application
-GC_FREQUENCY_UPDATE: Final[int] = 15        # GC every 15 notes during update
 
 # Qt event processing frequency (number of items between processEvents calls)
 # Lower = more UI responsiveness, higher = better performance
-QT_EVENT_FREQUENCY: Final[int] = 3          # Process Qt events frequently (every 3 tasks)
 
 # ============================================================================
 # THREADING & CONCURRENCY
 # ============================================================================
 
 # Maximum number of CPU cores to use for batch processing (cap to prevent resource exhaustion)
-MAX_WORKER_THREADS: Final[int] = 20
 
 # EdgeTTS concurrency cap (separate from CPU-bound engines).
 # Default 3 to avoid Microsoft rate-limiting for most users.
@@ -73,14 +66,11 @@ if _local_override is not None:
         globals()["EDGETTS_MAX_WORKERS"] = _local_edge_workers
 
 # Default number of worker threads (4 = auto-detect CPU cores)
-DEFAULT_BATCH_CONCURRENCY: Final[int] = 4
 
 # Timeout for executor shutdown in seconds (time to wait for threads to gracefully finish)
-EXECUTOR_SHUTDOWN_TIMEOUT_SECONDS: Final[int] = 5
 
 # Timeout per individual audio generation task in seconds (per task, not total)
 # Set high because some engines may take longer for first request or on slow networks.
-TASK_TIMEOUT_SECONDS: Final[int] = 120  # 2 minutes per task
 
 
 # ============================================================================
@@ -121,17 +111,13 @@ CHECKPOINT_FLUSH_EVERY: Final[int] = 50
 # The apply phase commits the collection in chunks instead of one transaction
 # for the whole batch, so "applied" can be checkpointed as it goes.  A crash
 # mid-apply re-applies at most this many notes (same audio file, idempotent).
-CHECKPOINT_APPLY_COMMIT_EVERY: Final[int] = 50
 
 # Sleep duration after status message update (seconds) to allow user to see the message
-STATUS_MESSAGE_DISPLAY_DELAY_SECONDS: Final[float] = 0.1
 
 # ============================================================================
 # CACHE & FILES
 # ============================================================================
 
 # Default cache retention period (days)
-DEFAULT_CACHE_RETENTION_DAYS: Final[int] = 30
 
 # Maximum cache retention period (days)
-MAX_CACHE_RETENTION_DAYS: Final[int] = 365

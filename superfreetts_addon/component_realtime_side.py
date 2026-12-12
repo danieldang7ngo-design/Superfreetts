@@ -54,10 +54,6 @@ class ComponentRealtimeSide(component_common.ConfigComponentBase):
                 logger.info(f'loading realtime_model.back: {realtime_model.back}')
                 self.load_model(realtime_model.back)
 
-    def load_batch(self, batch_name):
-        batch = self.hypertts.load_batch_config(batch_name)
-        self.load_model(batch)
-
     def load_model(self, model):
         self.model = model
         # is this side enabled
@@ -266,6 +262,3 @@ class ComponentRealtimeSide(component_common.ConfigComponentBase):
     def finish_sound_preview(self):
         self.preview_sound_button.setEnabled(True)
         self.preview_sound_button.setText('Preview Sound')
-
-
-        

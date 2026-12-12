@@ -138,15 +138,6 @@ class BatchStatus():
             self.note_id_map[note_id] = i
             i += 1
 
-    def extend_note_ids(self, additional_note_ids: List[int]):
-        """Add more notes to tracking without resetting existing status"""
-        for note_id in additional_note_ids:
-            if note_id not in self.note_status_map:
-                note_status = NoteStatus(note_id)
-                self.note_status_array.append(note_status)
-                self.note_status_map[note_id] = note_status
-                self.note_id_map[note_id] = len(self.note_status_array) - 1
-    
     def is_running(self) -> bool:
         """Check if batch is currently running."""
         return self.task_running
@@ -183,10 +174,6 @@ class BatchStatus():
     def __getitem__(self, array_index: int) -> NoteStatus:
         """Get note status by array index."""
         return self.note_status_array[array_index]
-
-    def get_batch_running_action_context(self) -> BatchRunningActionContext:
-        """Get context manager for batch running operation."""
-        return BatchRunningActionContext(self)
 
     def begin(self) -> None:
         """Mark a multi-step batch operation as running."""
@@ -282,17 +269,6 @@ class BatchStatus():
             if note_status.status == constants.BatchNoteStatus.Done:
                 completed += 1
         return completed
-    
-    def get_processing_count(self):
-        """
-        Get number of notes that have been processed (have sound_file set).
-        This is useful for tracking progress during audio generation phase.
-        """
-        processed = 0
-        for note_status in self.note_status_array:
-            if note_status.sound_file is not None:
-                processed += 1
-        return processed
 
     def notify_start(self):
         self.start_time = self.anki_utils.get_current_time()
@@ -332,10 +308,3 @@ class BatchStatus():
                 )
             )
         return failure_records
-
-    def get_failed_note_ids(self) -> List[int]:
-        failed_note_ids: List[int] = []
-        for note_status in self.note_status_array:
-            if note_status.status == constants.BatchNoteStatus.Error:
-                failed_note_ids.append(note_status.note_id)
-        return failed_note_ids

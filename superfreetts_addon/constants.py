@@ -4,7 +4,6 @@ import os.path
 
 # ENV_VAR_ANKI_LANGUAGE_TOOLS_BASE_URL removed in Lite version
 
-ENABLE_SENTRY_CRASH_REPORTING = False
 
 LOGGER_NAME = 'superfreetts'
 LOGGER_NAME_TEST = 'test_superfreetts'
@@ -13,14 +12,8 @@ LOGGER_NAME_TEST = 'test_superfreetts'
 # lookup or server can block a worker thread (and batch generation) forever.
 HTTP_TIMEOUT_SECONDS = 30
 
-CLIENT_NAME='anki-super-free-tts'
 
-# requests related constants
-RequestTimeout = 20 # 20 seconds max
-RequestTimeoutShort = 3
 
-CLOUDLANGUAGETOOLS_API_BASE_URL = 'https://cloudlanguagetools-api.vocab.ai'
-VOCABAI_API_BASE_URL = 'https://app.vocab.ai/languagetools-api/v4'
 
 class ServiceType(enum.Enum):
     dictionary = ("Dictionary, contains recordings of words.")
@@ -151,14 +144,11 @@ CONFIG_BATCH_CONFIG = 'batch_config'
 # this is the new config category, contains dict of uuids
 CONFIG_PRESETS = 'presets'
 CONFIG_WORKFLOWS = 'workflows'
-CONFIG_DEFAULT_PRESETS = 'default_presets'
 CONFIG_MAPPING_RULES = 'mapping_rules'
 CONFIG_REALTIME_CONFIG = 'realtime_config'
 CONFIG_CONFIGURATION = 'configuration'
 CONFIG_SERVICE_CONFIG = 'service_config'
 CONFIG_PREFERENCES = 'preferences'
-CONFIG_KEYBOARD_SHORTCUTS = 'keyboard_shortcuts'
-CONFIG_LAST_USED_BATCH = 'last_used_batch'
 CONFIG_USE_SELECTION = 'use_selection' # whether to use the selected portion of the field
 
 # Usage tracking (local-only dashboard in Settings -> Usage tab)
@@ -172,20 +162,12 @@ ADDON_NAME = 'Super Free TTS'
 MENU_PREFIX = ADDON_NAME + ':'
 TITLE_PREFIX = ADDON_NAME + ': '
 
-GUI_EASY_DIALOG_TITLE = TITLE_PREFIX + 'Add Audio (Easy)'
-GUI_COLLECTION_DIALOG_TITLE = TITLE_PREFIX + 'Add Audio (Collection)'
-GUI_REALTIME_DIALOG_TITLE = TITLE_PREFIX + 'Add Audio (Realtime)'
-GUI_CONFIGURATION_DIALOG_TITLE = TITLE_PREFIX + 'Configuration'
-GUI_PREFERENCES_DIALOG_TITLE = TITLE_PREFIX + 'Preferences'
 GUI_CHOOSE_PRESET_DIALOG_TITLE = TITLE_PREFIX + 'Choose Preset'
 GUI_PRESET_MAPPING_RULES_DIALOG_TITLE = TITLE_PREFIX + 'Preset Rules'
 
 DIALOG_ID_CHOOSE_PRESET = 'choose_preset'
 DIALOG_ID_BATCH = 'batch'
 DIALOG_ID_PRESET_MAPPING_RULES = 'preset_mapping_rules'
-DIALOG_ID_EASY = 'easy'
-DIALOG_ID_CHDOOSE_EASY_ADVANCED = 'choose_easy_advanced'
-DIALOG_ID_SERVICES_CONFIGURATION = 'services_configuration'
 DIALOG_ID_WORKFLOW = 'workflow'
 
 TTS_TAG_VOICE = 'SuperFreeTTS'
@@ -198,8 +180,6 @@ WORKFLOW_ERROR_TAG = 'superfreetts_error'
 PYCMD_ADD_AUDIO = 'addaudio'
 PYCMD_PREVIEW_AUDIO = 'previewaudio'
 
-PYCMD_ADD_AUDIO_PREFIX = f'superfreetts:{PYCMD_ADD_AUDIO}:'
-PYCMD_PREVIEW_AUDIO_PREFIX = f'superfreetts:{PYCMD_PREVIEW_AUDIO}:'
 
 UNDO_ENTRY_NAME = ADDON_NAME + ': Add Audio to Notes'
 UNDO_ENTRY_ADD_TTS_TAG = ADDON_NAME + ': Configure Realtime TTS Tag'
@@ -213,10 +193,8 @@ RED_COLOR_NIGHTMODE = '#EF5350'
 # ── Modern Swiss/Slate Design System ──
 # ── Modern Swiss/Slate Design System Tokens ──
 COLOR_PRIMARY = '#0F172A'              # Slate 900 (Deep Dark)
-COLOR_PRIMARY_LIGHT = '#1E293B'        # Slate 800
 COLOR_PRIMARY_HOVER = '#334155'        # Slate 700
 COLOR_PRIMARY_PRESSED = '#020617'      # Slate 950
-COLOR_PRIMARY_DISABLED = '#94A3B8'     # Slate 400
 
 COLOR_ACCENT = '#10B981'               # Emerald 500 (Clean Success)
 COLOR_ACCENT_HOVER = '#059669'         # Emerald 600
@@ -229,9 +207,6 @@ COLOR_SURFACE_LIGHT = '#F8FAFC'        # Slate 50 (Paper Background)
 COLOR_ERROR = '#EF4444'                # Red 500
 
 # Backwards compat aliases
-COLOR_GRADIENT_PURPLE_START = COLOR_PRIMARY
-COLOR_GRADIENT_PURPLE_HOVER_END = COLOR_PRIMARY_HOVER
-COLOR_GRADIENT_PURPLE_PRESSED_START = COLOR_PRIMARY_PRESSED
 
 GREEN_STYLESHEET = f'background-color: {COLOR_ACCENT}; color: white; border-radius: 6px; padding: 8px 16px; font-weight: bold; border: none;'
 RED_STYLESHEET = f'background-color: transparent; color: {COLOR_SECONDARY}; border: 1px solid #E2E8F0; border-radius: 6px; padding: 6px 12px;'
@@ -385,9 +360,7 @@ STYLESHEET_DIALOG = """
     }
 """
 
-LABEL_FILTER_ALL = 'All'
 
-BATCH_CONFIG_NEW = 'New Preset'
 
 GUI_TEXT_UNKNOWN_PRESET = 'Unknown Preset'
 
@@ -403,7 +376,6 @@ GUI_TEXT_SOURCE_MODE = """Choose a source mode:
 <b>Advanced Template:</b> fields can be combined in complex ways using Python."""
 
 GUI_TEXT_SOURCE_FIELD_NAME = """Source Field:"""
-GUI_TEXT_SOURCE_USE_SELECTION = """If text is selected, use selection instead of the full field."""
 GUI_TEXT_SOURCE_SIMPLE_TEMPLATE = """Enter template using syntax {Field1} {Field2}:"""
 GUI_TEXT_SOURCE_ADVANCED_TEMPLATE = """Enter template using Python syntax (advanced users only):
 a simple example:
@@ -425,25 +397,10 @@ GUI_TEXT_SOURCE_FIELD_TYPE_REALTIME = """Field Type:
 """It only makes to use this on the back side."""
 
 
-GUI_TEXT_EASY_SOURCE_SELECTION_NO_TEXT = '<i>(no selected text)</i>'
-GUI_TEXT_EASY_SOURCE_CLIPBOARD_NO_TEXT = '<i>(no clipboard text)</i>'
-GUI_TEXT_EASY_SOURCE_FIELD_EMPTY = 'empty'
 
-GUI_TEXT_EASY_SOURCE_FIELD = """<i>The sound will be generated using this text. You can edit it.</i>"""
-GUI_TEXT_EASY_VOICE_SELECTION = """<i>Choose a voice. You can filter by Language and Service.</i>"""
-GUI_TEXT_EASY_TARGET = """<i>Decide where the sound tag will be placed.</i>"""
-GUI_TEXT_EASY_BUTTON_MORE_SETTINGS = 'More Settings...'
-GUI_TEXT_EASY_BUTTON_HIDE_MORE_SETTINGS = 'Hide Settings...'
 
 GUI_TEXT_EASY_MODE_LABEL_PRESET_MAPPING_RULES = '<i>Enable to use a simplified, easier interface when adding audio to a single note in the Anki editor.</i>'
  
-GUI_TEXT_CHOICE_EASY_ADVANCED_EXPLANATION = """Please choose how you want to add audio in the Anki editor."""
-GUI_TEXT_CHOICE_EASY_MODE = """Simple interface for adding audio manually. Just choose the field \
-and the voice to add audio. Similar to AwesomeTTS. Choose this if you want something simple."""
-GUI_TEXT_CHOICE_ADVANCED_MODE = """Full interface with all settings, allows you to add sound manually \
-or automatically. You can setup presets for different note types or decks. Choose this if you \
-don't mind configuring settings and setup presets."""
-GUI_TEXT_CHOICE_EASY_ADVANCED_BOTTOM = """<i>You can change this setting later by clicking the gear button on the editor button bar (Configure preset rules)</i>"""
 
 GUI_TEXT_TARGET_FIELD = """Sound tags will be inserted in this field"""
 
@@ -460,27 +417,12 @@ GUI_TEXT_REALTIME_SINGLE_NOTE = """Please select a single note to add Realtime A
 GUI_TEXT_REALTIME_CHOOSE_TEMPLATE = """Choose card template"""
 GUI_TEXT_REALTIME_REMOVED_TAG = """Removed TTS Tag. Realtime audio will not play anymore."""
 
-GUI_TEXT_SHORTCUTS_ANKI_RESTART = """Note: You'll need to restart Anki after modifying these shortcuts."""
 
-GUI_TEXT_SHORTCUTS_EDITOR_ADD_AUDIO = """Add Audio to note using the selected preset"""
-GUI_TEXT_SHORTCUTS_EDITOR_PREVIEW_AUDIO = """Preview Audio for a note using the selected preset"""
 
-GUI_TEXT_ERROR_HANDLING_REALTIME_TTS = """How to display errors during Realtime TTS"""
 
 # Enhanced variants for services configuration dialog
-GUI_TEXT_SERVICES_CONFIG_ENHANCED_TITLE = """Get Started with Super Free TTS - Choose Your Path"""
-GUI_TEXT_SERVICES_CONFIG_ENHANCED_DESCRIPTION = """Ready to add amazing audio to your flashcards? Pick the option that works best for you."""
-GUI_TEXT_SERVICES_CONFIG_ENHANCED_TRIAL_TITLE = """Start Free Trial (Recommended & Simplest)"""
-GUI_TEXT_SERVICES_CONFIG_ENHANCED_TRIAL_RECOMMENDED = """Most popular choice - Get the best quality audio for free!"""
-GUI_TEXT_SERVICES_CONFIG_ENHANCED_TRIAL_DESCRIPTION = """<p><strong>Get instant access to premium voices in just 2 clicks:</strong></p><ul><li><strong>Premium AI voices:</strong> Azure, ElevenLabs, OpenAI, Google, Amazon</li><li><strong>Studio-quality audio</strong> - sounds natural and professional</li><li><strong>50,000 characters included</strong> (enough for ~1,250 flashcards)</li><li><strong>No setup required</strong> - works immediately after signup (7-day trial)</li></ul>"""
-GUI_TEXT_SERVICES_CONFIG_ENHANCED_MANUAL_TITLE = """Manual Setup (For Advanced Users)"""
-GUI_TEXT_SERVICES_CONFIG_ENHANCED_MANUAL_RECOMMENDED = """Choose this if you prefer to configure everything yourself."""
-GUI_TEXT_SERVICES_CONFIG_ENHANCED_MANUAL_DESCRIPTION = """<ul><li>Free services (Google Translate, Windows SAPI, MacOS)</li><li>Use your own API keys with cloud services</li><li>Full control over configuration</li><li><em>Note: Requires technical setup and may have limited voice options</em></li></ul>"""
 
-GRAPHICS_PRO_BANNER = 'superfreetts_banner.svg'
 GRAPHICS_LITE_BANNER = 'superfreetts_banner.svg'
-GRAPHICS_SERVICE_COMPATIBLE = 'superfreetts_service_compatible_banner.svg'
-GRAPHICS_SERVICE_ENABLED = 'superfreetts_service_enabled_banner.svg'
 
 GRAPHICS_ICON_SPEAKER = 'icon_speaker.svg'
 GRAPHICS_ICON_PLAY = 'icon_play.svg'
@@ -501,9 +443,6 @@ TEXT_PROCESSING_DEFAULT_IGNORE_CASE = False
 # prevent message boxes from getting too big
 MESSAGE_TEXT_MAX_LENGTH = 500
 
-class ReplaceType(enum.Enum):
-    simple = enum.auto()
-    regex = enum.auto()
 
 class Gender(enum.Enum):
     Male = enum.auto()

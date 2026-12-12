@@ -94,23 +94,7 @@ class PerformanceTracker:
         self._current_generation = None
         
         return duration
-    
-    def add_batch_duration(self, batch_id: str, duration: float) -> None:
-        """
-        Record a generation duration for a batch.
-        
-        Args:
-            batch_id: Identifier for the batch
-            duration: Duration in seconds
-        """
-        if not self._is_debug_mode():
-            return
-        
-        if batch_id not in self._batch_stats:
-            self._batch_stats[batch_id] = []
-        
-        self._batch_stats[batch_id].append(duration)
-    
+
     def get_average_duration(self) -> float:
         """Get average generation duration across all tracked generations"""
         if not self._generations or len(self._generations) == 0:
@@ -183,21 +167,7 @@ class PerformanceTracker:
             )
         
         return report
-    
-    def print_report(self, batch_id: Optional[str] = None) -> None:
-        """
-        Print a performance report to logger.
-        
-        Args:
-            batch_id: If provided, report only for this batch
-        """
-        if not self._is_debug_mode():
-            return
-        
-        report = self.report(batch_id)
-        if report:
-            logger.info(report)
-    
+
     def reset(self) -> None:
         """Reset all tracked data"""
         self._generations = []
@@ -212,4 +182,3 @@ _global_tracker = PerformanceTracker()
 def get_performance_tracker() -> PerformanceTracker:
     """Get the global performance tracker instance"""
     return _global_tracker
-

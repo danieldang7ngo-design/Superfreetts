@@ -69,7 +69,6 @@ Registered in `constants.py` (`GRAPHICS_ICON_*`), wired to buttons in
 | Windows SAPI | `comtypes`, `win32com` helpers |
 | eSpeak-ng | `espeakng` |
 | HTTP/general | `requests==2.32.4`, `urllib3==2.5.0`, `certifi==2025.7.9`, `idna==3.10`, `charset-normalizer==3.4.2`, `tabulate`, `typing_extensions` |
-| Helpers | `python-dateutil`, `databind`, `Deprecated`, `nr`, `six`, `typeapi`, `wrapt` |
 
 `psutil` and compiled/C-extension binaries are deliberately **not** vendored.
 `requirements-vendor.txt` is the version record for the repaired packages;

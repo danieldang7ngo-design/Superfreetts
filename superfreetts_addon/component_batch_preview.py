@@ -295,9 +295,6 @@ class BatchPreview(component_common.ComponentBase):
             self._on_all_notes_loaded()
         self._update_status_label()
 
-    def update_batch_status_task(self):
-        pass
-
     def update_batch_status_task_done(self, result):
         logger.info('update_batch_status_task_done')
 
@@ -432,10 +429,6 @@ class BatchPreview(component_common.ComponentBase):
         self.stack.setCurrentIndex(1)
         self._start_progress_heartbeat()
 
-    def show_completed_stack(self):
-        self.stack.setCurrentIndex(2)
-        self._stop_progress_heartbeat()
-
     def reset_progress_ui(self):
         if hasattr(self, 'enhanced_progress_widget'):
             self.enhanced_progress_widget.reset()
@@ -510,9 +503,6 @@ class BatchPreview(component_common.ComponentBase):
             op=self.prepare_audio_fn,
             success=self.finished_prepare_audio_fn,
         ).failure(self.batch_operation_failed).run_in_background()
-
-    def apply_audio_to_notes(self):
-        self.generate_audio_to_cache()
 
     # Chunk size for the chunked Apply step. Smaller = more frequent gaps
     # for Anki's own background jobs (like automatic backups) to run

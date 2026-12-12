@@ -26,11 +26,4 @@ yarl==1.22.0
 # Platform/helper modules carried as plain packages without dist-info.
 # click==8.1.8
 # comtypes==1.4.11
-# databind==4.5.2
-# python-dateutil==2.9.0.post0
-# Deprecated==1.2.18
 # gTTS==2.5.4
-# nr==2.1.0
-# six==1.17.0
-# typeapi==2.2.4
-# wrapt==1.17.2

@@ -14,7 +14,6 @@ COL_INDEX_TYPE = 0
 COL_INDEX_PATTERN = 1
 COL_INDEX_REPLACEMENT = 2
 
-BLANK_TEXT = '<i>Enter sample text to verify text processing settings.</i>'
 
 class TextReplacementsTableModel(aqt.qt.QAbstractTableModel):
     def __init__(self, model, model_change_callback, hypertts):

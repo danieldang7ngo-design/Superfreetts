@@ -267,14 +267,8 @@ class VoiceSelectionMultipleBase(VoiceSelectionBase):
     def get_voice_list(self):
         return self._voice_list
 
-    def clear_voice_list(self):
-        self._voice_list = []
-
     def add_voice(self, voice):
         self._voice_list.append(voice)
-
-    def remove_voice(self, voice):
-        self._voice_list.remove(voice)
 
     def move_up_voice(self, voice):
         index = self._voice_list.index(voice)
@@ -413,11 +407,6 @@ class TextProcessing:
     def validate(self):
         pass
 
-def get_easy_mode_source_default_text_processing() -> TextProcessing:
-    text_processing = TextProcessing()
-    # don't replace HTML entities at this stage, because the text is displayed to the user
-    text_processing.ssml_convert_characters = False
-    return text_processing
 
 
 # service configuration
@@ -728,14 +717,6 @@ class EditorContext:
     current_field: str
     clipboard: str
 
-# when we use the Easy mode
-class SourceTextOrigin(enum.Enum):
-    FIELD_TEXT = ("Text from field")
-    SELECTION = ("Selected text")
-    CLIPBOARD = ("Clipboard")
-
-    def __init__(self, description):
-        self.description = description
 
 @dataclass
 class MappingRule:
@@ -848,19 +829,7 @@ def deserialize_preset_mapping_rules(preset_mapping_rules_config):
     )
 
 
-class EasyAdvancedMode(enum.Enum):
-    EASY = 1
-    ADVANCED = 2
 
-class ServicesConfigurationMode(enum.Enum):
-    TRIAL = 1
-    MANUAL_CONFIGURATION = 2
-
-@dataclass
-class TrialRequestReponse:
-    success: bool
-    api_key: Optional[str] = None
-    error: Optional[str] = None
 
 
 
