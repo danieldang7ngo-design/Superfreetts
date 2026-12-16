@@ -152,6 +152,12 @@ class VoiceSelection(component_common.ConfigComponentBase):
                 self._show_first_voice_without_model_change()
                 return
 
+            if voice not in self.voice_list:
+                # A copy, never an append: full_voice_list() returns the
+                # ServiceManager voice cache, which must not grow.
+                self.voice_list = list(self.voice_list) + [voice]
+                self.filter_and_draw_voices(is_initial=True)
+
             # Auto-set filters to match the loaded voice so UI reflects preset context
             self._apply_voice_filters(voice)
 

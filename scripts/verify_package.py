@@ -28,7 +28,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
-TARGET_VERSION = "26.12.2"
+TARGET_VERSION = "26.12.3"
 
 REQUIRED_FILES = {
     "__init__.py",

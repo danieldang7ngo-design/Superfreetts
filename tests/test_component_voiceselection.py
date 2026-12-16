@@ -105,7 +105,7 @@ class FakeHyperTTS:
         self.anki_utils = MagicMock()
         self.anki_utils.run_on_main.side_effect = lambda callback, *a, **k: callback(*a, **k)
         self.service_manager = types.SimpleNamespace(
-            full_voice_list=lambda: list(self.voices),
+            full_voice_list=lambda: self.voices,
             locate_voice=self._locate_voice,
             get_all_services=lambda: [],
         )
@@ -657,6 +657,104 @@ def test_load_model_keeps_a_well_formed_voice_that_cannot_be_located(component, 
     assert component.voices_combobox.currentIndex() == 0
     assert component.voices_combobox.currentText().startswith("English")
     # Merely opening the preset must not mark the batch model as changed.
+    assert changes.call_count == 0
+
+
+def _rebuilt_sonia():
+    """The voice ServiceManager rebuilds for a delisted EdgeTTS ShortName."""
+    return TtsVoice_v3(
+        name="sonia",
+        voice_key="en-GB-SoniaNeural",
+        options={
+            "speed": {
+                "type": "number_int", "default": 0, "min": -50, "max": 50,
+                "label": "Speed %", "tooltip": "Speaking rate adjustment.",
+            }
+        },
+        service="EdgeTTS",
+        gender=constants.Gender.Any,
+        audio_languages=[AudioLanguage.en_GB],
+        service_fee=constants.ServiceFee.free,
+    )
+
+
+class RebuildingHyperTTS(FakeHyperTTS):
+    """locate_voice hands back a voice that is *not* in full_voice_list()."""
+
+    def __init__(self, rebuilt):
+        FakeHyperTTS.__init__(self)
+        self.rebuilt = rebuilt
+
+    def _locate_voice(self, voice_id):
+        if voice_id == self.rebuilt.voice_id:
+            return self.rebuilt
+        return FakeHyperTTS._locate_voice(self, voice_id)
+
+
+@pytest.mark.unit
+def test_load_model_shows_a_voice_rebuilt_from_the_service(qt, changes):
+    """A voice the service rebuilds (a delisted EdgeTTS voice) must be visible,
+    selected and given its option form -- without growing the service cache."""
+    rebuilt = TtsVoice_v3(
+        name="sonia",
+        voice_key="en-GB-SoniaNeural",
+        options={
+            "speed": {
+                "type": "number_int", "default": 0, "min": -50, "max": 50,
+                "label": "Speed %", "tooltip": "Speaking rate adjustment.",
+            }
+        },
+        service="EdgeTTS",
+        gender=constants.Gender.Any,
+        audio_languages=[AudioLanguage.en_GB],
+        service_fee=constants.ServiceFee.free,
+    )
+    hypertts = RebuildingHyperTTS(rebuilt)
+    comp = component_voiceselection.VoiceSelection(hypertts, MagicMock(), changes)
+    comp.draw()
+    model = config_models.VoiceSelectionSingle()
+    model.set_voice(config_models.VoiceWithOptions(rebuilt.voice_id, {"speed": 20}))
+    changes.reset_mock()
+
+    assert rebuilt not in comp.voice_list
+
+    comp.load_model(model)
+
+    # The rebuilt voice joined the dialog's list, and the combobox shows it.
+    assert rebuilt in comp.voice_list
+    assert "sonia" in comp.voices_combobox.currentText()
+    assert comp.filtered_voice_list[comp.voices_combobox.currentIndex()] is rebuilt
+    # Its option form was built, so the saved speed can be applied.
+    assert "voice_option_speed" in comp.voice_options_widgets
+    # The saved selection survives, and opening the preset is not a change.
+    assert model.voice.voice_id == rebuilt.voice_id
+    assert model.voice.options["speed"] == 20
+    assert changes.call_count == 0
+    # The ServiceManager voice cache must not grow.
+    assert rebuilt not in hypertts.voices
+    assert hypertts.service_manager.full_voice_list() == hypertts.voices
+
+
+@pytest.mark.unit
+def test_load_model_refreshes_the_list_when_the_filters_already_match(qt, changes):
+    """Opening a preset while the filters already sit on the rebuilt voice must
+    still repaint the list: no combobox moves, so nothing else would."""
+    rebuilt = _rebuilt_sonia()
+    hypertts = RebuildingHyperTTS(rebuilt)
+    comp = component_voiceselection.VoiceSelection(hypertts, MagicMock(), changes)
+    comp.draw()
+    model = config_models.VoiceSelectionSingle()
+    model.set_voice(config_models.VoiceWithOptions(rebuilt.voice_id, {}))
+    # Point the filters at the rebuilt voice *before* opening the preset.
+    comp._apply_voice_filters(rebuilt)
+    changes.reset_mock()
+
+    comp.load_model(model)
+
+    assert comp.filtered_voice_list[comp.voices_combobox.currentIndex()] is rebuilt
+    # The "stale list" fallback (reset_filters + voice_list.index) did not run:
+    # the filters still describe the voice that was loaded.
+    assert comp.services_combobox.currentText() == rebuilt.service
     assert changes.call_count == 0
 
 

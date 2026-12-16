@@ -1,5 +1,23 @@
 # Changelog
 
+## 26.12.3 - 2026-12-16
+
+### English
+
+- EdgeTTS voices that Microsoft removed from its published list (for example `en-GB-SoniaNeural`) are rebuilt from the `voice_key` already stored in the preset, so a batch no longer fails with `Voice not found`.
+- The rebuild understands sub-region and script locales, such as `zh-CN-liaoning-XiaobeiNeural` and `iu-Latn-CA-SiqiniqNeural`, and refuses anything that is not a neural voice key.
+- Presets whose `voice_key` was saved as a dict (`{'id': ...}` or `{'name': ...}`) work too: the rebuilt voice stores the plain ShortName string again, which is what EdgeTTS needs for synthesis.
+- A rebuilt voice is labelled with gender Any, keeps the usual speed/pitch/volume options, and the voice-selection dialog now shows and selects that voice instead of falling back to the first one.
+- The rebuild only checks the shape of the key: a mistyped key such as `en-GB-SonyaNeural` is still rebuilt into a voice, and then fails at the synthesis step.
+
+### Tiếng Việt
+
+- Các giọng EdgeTTS đã bị Microsoft gỡ khỏi danh sách công bố (ví dụ `en-GB-SoniaNeural`) được dựng lại từ `voice_key` đã lưu trong preset, nên batch không còn báo `Voice not found`.
+- Việc dựng lại hiểu cả giọng tiểu vùng và giọng theo hệ chữ, như `zh-CN-liaoning-XiaobeiNeural` và `iu-Latn-CA-SiqiniqNeural`, và từ chối mọi khoá không phải giọng neural.
+- Preset có `voice_key` lưu dạng dict (`{'id': ...}` hoặc `{'name': ...}`) vẫn dùng được: giọng dựng lại lưu lại ShortName dạng chuỗi, đúng thứ EdgeTTS cần để tổng hợp.
+- Giọng dựng lại được gán giới tính Any, giữ đủ 3 tuỳ chọn speed/pitch/volume, và hộp thoại chọn giọng hiện đúng giọng đó thay vì nhảy về giọng đầu tiên.
+- Việc dựng lại chỉ kiểm tra hình dạng khoá: khoá gõ sai như `en-GB-SonyaNeural` vẫn được dựng thành giọng, rồi lỗi ở bước tổng hợp.
+
 ## 26.12.2 - 2026-12-12
 
 ### English

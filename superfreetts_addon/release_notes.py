@@ -12,6 +12,55 @@ class ReleaseNoteEntry:
 
 RELEASE_NOTES: List[ReleaseNoteEntry] = [
     ReleaseNoteEntry(
+        version="26.12.3",
+        title={
+            "en": "Voices Microsoft delisted work again",
+            "vi": "Giọng đã bị Microsoft gỡ lại dùng được",
+            "ko": "MS가 목록에서 뺀 음성이 다시 작동합니다",
+            "ja": "配信停止になった音声が再び使えます",
+            "zh-CN": "已被下架的语音重新可用",
+            "zh-TW": "已被下架的語音重新可用",
+            "sv": "Röst borttagen av Microsoft fungerar igen",
+        },
+        bullets={
+            "en": [
+                "EdgeTTS voices that Microsoft removed from its published list (for example `en-GB-SoniaNeural`) are rebuilt from the stored voice_key, so batches stop failing with Voice not found.",
+                "Sub-region and script voices work too, such as `zh-CN-liaoning-XiaobeiNeural` and `iu-Latn-CA-SiqiniqNeural`, including presets whose voice_key is a dict.",
+                "A rebuilt voice is labelled gender Any, keeps the speed/pitch/volume options, and the voice-selection dialog shows and selects it.",
+            ],
+            "vi": [
+                "Giọng EdgeTTS đã bị Microsoft gỡ khỏi danh sách (ví dụ `en-GB-SoniaNeural`) được dựng lại từ voice_key đã lưu, nên batch không còn báo Voice not found.",
+                "Giọng tiểu vùng và theo hệ chữ cũng chạy, như `zh-CN-liaoning-XiaobeiNeural` và `iu-Latn-CA-SiqiniqNeural`, kể cả preset có voice_key dạng dict.",
+                "Giọng dựng lại được gán giới tính Any, giữ tuỳ chọn speed/pitch/volume, và hộp thoại chọn giọng hiện đúng giọng đó.",
+            ],
+            "ko": [
+                "MS가 공개 목록에서 삭제한 EdgeTTS 음성(예: `en-GB-SoniaNeural`)을 저장된 voice_key로 다시 만들어, 더 이상 Voice not found 오류가 나지 않습니다.",
+                "`zh-CN-liaoning-XiaobeiNeural`, `iu-Latn-CA-SiqiniqNeural`처럼 하위 지역·문자 음성도 되살아나며, voice_key가 dict인 프리셋도 동작합니다.",
+                "복원된 음성은 성별 Any로 표시되고 speed/pitch/volume 옵션을 그대로 가지며, 음성 선택 창에서도 그 음성이 보이고 선택됩니다.",
+            ],
+            "ja": [
+                "Microsoft が公開リストから削除した EdgeTTS 音声（例: `en-GB-SoniaNeural`）を保存済みの voice_key から復元するため、Voice not found で失敗しなくなります。",
+                "`zh-CN-liaoning-XiaobeiNeural` や `iu-Latn-CA-SiqiniqNeural` のような下位地域・表記体系の音声にも対応し、voice_key が dict のプリセットも使えます。",
+                "復元した音声は性別 Any として扱われ、speed/pitch/volume のオプションを保ち、音声選択ダイアログにも表示されて選択されます。",
+            ],
+            "zh-CN": [
+                "微软已从公开列表移除的 EdgeTTS 语音（例如 `en-GB-SoniaNeural`）会用已保存的 voice_key 重新构建，批量任务不再报 Voice not found。",
+                "`zh-CN-liaoning-XiaobeiNeural`、`iu-Latn-CA-SiqiniqNeural` 等次区域和文字语音同样可用，voice_key 为 dict 的预设也能工作。",
+                "重建的语音标为性别 Any，保留 speed/pitch/volume 选项，语音选择对话框会显示并选中该语音。",
+            ],
+            "zh-TW": [
+                "微軟已從公開清單移除的 EdgeTTS 語音（例如 `en-GB-SoniaNeural`）會用已儲存的 voice_key 重新建立，批次工作不再回報 Voice not found。",
+                "`zh-CN-liaoning-XiaobeiNeural`、`iu-Latn-CA-SiqiniqNeural` 等次區域與文字語音同樣可用，voice_key 為 dict 的預設也能運作。",
+                "重建的語音標記為性別 Any，保留 speed/pitch/volume 選項，語音選擇對話框會顯示並選取該語音。",
+            ],
+            "sv": [
+                "EdgeTTS-röster som Microsoft tagit bort från sin lista (till exempel `en-GB-SoniaNeural`) byggs upp igen från det sparade voice_key, så batchar slutar misslyckas med Voice not found.",
+                "Röster för underregioner och skriftsystem fungerar också, som `zh-CN-liaoning-XiaobeiNeural` och `iu-Latn-CA-SiqiniqNeural`, även när voice_key är en dict.",
+                "En återuppbyggd röst får kön Any, behåller speed/pitch/volume och visas och väljs i röstväljaren.",
+            ],
+        },
+    ),
+    ReleaseNoteEntry(
         version="26.12.2",
         title={
             "en": "Cleaner code, same add-on",

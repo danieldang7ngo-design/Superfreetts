@@ -52,6 +52,15 @@ class ServiceBase(abc.ABC):
     def voice_list(self) -> typing.List[voice_module.TtsVoice_v3]:
         pass
 
+    def resolve_unlisted_voice(self, voice_id) -> typing.Optional[voice_module.TtsVoice_v3]:
+        """Rebuild a voice the service still accepts but no longer lists.
+
+        A service whose catalogue is published elsewhere may keep honouring a
+        voice that has disappeared from that list.  Such a service returns the
+        rebuilt voice here.  The default, None, means it cannot be rebuilt.
+        """
+        return None
+
     @abc.abstractmethod
     def get_tts_audio(self, source_text, voice: voice_module.TtsVoice_v3, options):
         pass

@@ -674,6 +674,39 @@ class ServiceManager():
         voice_list = self.full_voice_list(single_service_name=voice_id.service)
         voice_subset = [voice for voice in voice_list if voice.get_voice_id() == voice_id]
         if len(voice_subset) == 0:
+            unlisted_voice = self._resolve_unlisted_voice(voice_id)
+            if unlisted_voice is not None:
+                return unlisted_voice
             logger.warning(f'could not locate voice for voice_id: {voice_id!r}')
             raise errors.VoiceIdNotFound(voice_id)
         return voice_subset[0]
+
+    def _resolve_unlisted_voice(self, voice_id: voice_module.TtsVoiceId_v3):
+        """Ask the voice's own service to rebuild a voice missing from its list.
+
+        Returns None whenever the voice cannot be rebuilt: unknown or disabled
+        service, a service that does not implement the hook, a hook that
+        raises, or a hook that returns something that is not a voice.
+        """
+        service_instance = self.services.get(voice_id.service)
+        if service_instance is None:
+            try:
+                self.instantiate_service_lazy(voice_id.service)
+                service_instance = self.services.get(voice_id.service)
+            except Exception as e:
+                logger.warning(f'_resolve_unlisted_voice: could not instantiate service {voice_id.service}: {e}')
+                return None
+        if service_instance is None:
+            return None
+        if not service_instance.enabled:
+            logger.debug(f'_resolve_unlisted_voice: service {voice_id.service} is disabled, not rebuilding the voice')
+            return None
+        try:
+            unlisted_voice = service_instance.resolve_unlisted_voice(voice_id)
+        except Exception as e:
+            logger.warning(f'_resolve_unlisted_voice: service {voice_id.service} could not rebuild the voice: {e}')
+            return None
+        if not isinstance(unlisted_voice, voice_module.TtsVoice_v3):
+            return None
+        logger.warning(f'voice {voice_id.service}/{voice_id.voice_key!r} is not in the published list but is still usable')
+        return unlisted_voice

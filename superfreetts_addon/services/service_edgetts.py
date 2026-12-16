@@ -65,6 +65,63 @@ _background_loop = None
 _background_loop_thread = None
 _background_loop_lock = threading.Lock()
 
+# ShortName shape of an EdgeTTS voice: language[-Script][-Region]-Name, e.g.
+# en-GB-SoniaNeural, zh-CN-liaoning-XiaobeiNeural, iu-Latn-CA-SiqiniqNeural.
+_UNLISTED_VOICE_KEY_RE = re.compile(r'^[A-Za-z]{2,3}(?:-[A-Za-z]{2,4})(?:-[A-Za-z0-9]+){1,2}$')
+
+
+def _audio_language_for_locale(locale: str, allow_fuzzy: bool = True):
+    """Map an EdgeTTS Locale string ('en-GB') onto an AudioLanguage."""
+    if not locale:
+        return None
+    try:
+        return languages.AudioLanguage[locale.replace('-', '_')]
+    except KeyError:
+        pass
+    if not allow_fuzzy:
+        return None
+    # Fuzzy matching on the primary language.
+    for al in languages.AudioLanguage:
+        if al.name.startswith(locale.split('-')[0]):
+            return al
+    return None
+
+
+def _audio_language_for_voice_key(voice_key: str):
+    """Pick the most specific AudioLanguage the ShortName spells out.
+
+    Tries the three-part locale first (zh-CN-liaoning, iu-Latn-CA), then the
+    two-part one (en-GB), and only then falls back to fuzzy matching.
+    """
+    parts = voice_key.split('-')
+    for length in (3, 2):
+        if len(parts) > length:
+            audio_language = _audio_language_for_locale('-'.join(parts[:length]), allow_fuzzy=False)
+            if audio_language is not None:
+                return audio_language
+    return _audio_language_for_locale('-'.join(parts[:2]))
+
+
+def _edge_voice_options() -> dict:
+    """Build a fresh EdgeTTS option schema (never share one dict)."""
+    return {
+        'speed': {
+            'type': 'number_int', 'default': 0, 'min': -50, 'max': 50,
+            'label': 'Speed %',
+            'tooltip': 'Speaking rate adjustment. 0 = normal, +50 = 50% faster, -50 = 50% slower'
+        },
+        'pitch': {
+            'type': 'number_int', 'default': 0, 'min': -50, 'max': 50,
+            'label': 'Pitch (Hz)',
+            'tooltip': 'Voice pitch adjustment in Hz. 0 = normal, +50 = higher pitch, -50 = lower pitch'
+        },
+        'volume': {
+            'type': 'number_int', 'default': 0, 'min': -50, 'max': 50,
+            'label': 'Volume %',
+            'tooltip': 'Volume adjustment. 0 = normal, +50 = 50% louder, -50 = 50% quieter'
+        },
+    }
+
 
 def _get_background_loop():
     """
@@ -521,48 +578,53 @@ class EdgeTTS(service.ServiceBase):
             voices = []
             for v in voices_data.voices:
                 # Map EdgeTTS locale to AudioLanguage
-                lang_key = v['Locale'].replace('-', '_')
-                audio_lang = None
-                try:
-                    audio_lang = languages.AudioLanguage[lang_key]
-                except KeyError:
-                    # Fuzzy matching
-                    for al in languages.AudioLanguage:
-                        if al.name.startswith(v['Locale'].split('-')[0]):
-                            audio_lang = al
-                            break
-                
+                audio_lang = _audio_language_for_locale(v['Locale'])
+
                 if audio_lang:
                     gender = constants.Gender.Male if v['Gender'] == 'Male' else constants.Gender.Female
-                    voice_options = {
-                        'speed': {
-                            'type': 'number_int', 'default': 0, 'min': -50, 'max': 50,
-                            'label': 'Speed %',
-                            'tooltip': 'Speaking rate adjustment. 0 = normal, +50 = 50% faster, -50 = 50% slower'
-                        },
-                        'pitch': {
-                            'type': 'number_int', 'default': 0, 'min': -50, 'max': 50,
-                            'label': 'Pitch (Hz)',
-                            'tooltip': 'Voice pitch adjustment in Hz. 0 = normal, +50 = higher pitch, -50 = lower pitch'
-                        },
-                        'volume': {
-                            'type': 'number_int', 'default': 0, 'min': -50, 'max': 50,
-                            'label': 'Volume %',
-                            'tooltip': 'Volume adjustment. 0 = normal, +50 = 50% louder, -50 = 50% quieter'
-                        },
-                    }
                     voices.append(voice.build_voice_v3(
                         name=v['FriendlyName'],
                         gender=gender,
                         language=audio_lang,
                         service=self,
                         voice_key=v['ShortName'],
-                        options=voice_options
+                        options=_edge_voice_options()
                     ))
             return voices
         except Exception as e:
             logger.error(f"EdgeTTS: Error fetching voice list: {e}")
             return []
+
+    def resolve_unlisted_voice(self, voice_id) -> Optional[voice.TtsVoice_v3]:
+        """Rebuild a voice that Microsoft removed from the published list.
+
+        EdgeTTS still synthesizes many delisted ShortNames, so a preset saved
+        before the removal keeps working.  Anything that is not a neural
+        ShortName spelling a known locale is refused.
+        """
+        voice_key = getattr(voice_id, 'voice_key', None)
+        if isinstance(voice_key, dict):
+            voice_key = voice_key.get('name', voice_key.get('id'))
+        if not isinstance(voice_key, str):
+            return None
+        key = voice_key.strip()
+        if not _UNLISTED_VOICE_KEY_RE.match(key):
+            return None
+        # Only neural voices are worth rebuilding: the last segment names them.
+        if not key.rsplit('-', 1)[-1].endswith('Neural'):
+            return None
+        audio_language = _audio_language_for_voice_key(key)
+        if audio_language is None:
+            return None
+        logger.info(f"EdgeTTS: voice '{key}' is not in the published list but can still be rebuilt")
+        return voice.build_voice_v3(
+            name=key,
+            gender=constants.Gender.Any,
+            language=audio_language,
+            service=self,
+            voice_key=key,
+            options=_edge_voice_options()
+        )
 
     def get_tts_audio(self, source_text, voice: voice.TtsVoice_v3, options):
         # Implementation for single request
