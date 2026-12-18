@@ -1,8 +1,7 @@
-import html
-
 import aqt.qt
 
 from . import component_common
+from . import component_release_notes
 from . import constants
 from . import i18n
 from . import release_notes
@@ -63,31 +62,7 @@ class ChangesPage(component_common.ConfigComponentBase):
         layout.addWidget(container)
 
     def _build_html(self, lang: str) -> str:
-        sections = []
-        for entry in release_notes.RELEASE_NOTES:
-            title = entry.title.get(lang) or entry.title.get("en") or entry.version
-            bullets = entry.bullets.get(lang) or entry.bullets.get("en") or []
-            bullet_html = "".join(f"<li>{html.escape(item)}</li>" for item in bullets)
-            sections.append(
-                f"""
-                <div style="margin-bottom: 18px;">
-                    <div style="font-size: 18px; font-weight: bold; color: {constants.COLOR_PRIMARY};">
-                        v{html.escape(entry.version)} - {html.escape(title)}
-                    </div>
-                    <ul style="margin-top: 8px; line-height: 1.7;">
-                        {bullet_html}
-                    </ul>
-                </div>
-                """
-            )
-
-        return f"""
-        <html>
-            <body style="font-family: Segoe UI, Arial, sans-serif;">
-                {''.join(sections)}
-            </body>
-        </html>
-        """
+        return component_release_notes.build_release_notes_html(release_notes.RELEASE_NOTES, lang)
 
 
 ChangesComponent = ChangesPage

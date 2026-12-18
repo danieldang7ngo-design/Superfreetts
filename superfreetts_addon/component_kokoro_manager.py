@@ -14,6 +14,7 @@ from . import i18n
 from . import logging_utils
 from . import constants
 from . import service_logger
+from . import system_utils
 from .downloader import TurboDownloader
 from .download_sources import (
     GET_PIP_SHA256,
@@ -102,15 +103,7 @@ class KokoroInstallManager(QDialog):
 
     def open_log_folder(self):
         log_dir = service_logger.get_log_dir()
-        import platform
-        if platform.system() == "Windows":
-            os.startfile(log_dir)
-        else:
-            try:
-                import subprocess
-                subprocess.Popen(['xdg-open', log_dir])
-            except Exception as e:
-                logger.debug(f'Kokoro: could not open the log folder with xdg-open: {e}')
+        system_utils.open_path(log_dir)
 
     def log(self, message):
         self.log_area.append(message)
@@ -365,17 +358,8 @@ class KokoroInstallManager(QDialog):
 
     def _configure_python_pth(self):
         # We need to uncomment 'import site' in python3xx._pth to make pip work
-        pth_files = [f for f in os.listdir(constants.KOKORO_ENGINE_DIR) if f.endswith('._pth')]
-        if pth_files:
-            pth_path = os.path.join(constants.KOKORO_ENGINE_DIR, pth_files[0])
-            with open(pth_path, 'r') as f:
-                content = f.read()
-            
-            content = content.replace('#import site', 'import site')
-            
-            with open(pth_path, 'w') as f:
-                f.write(content)
-            mw.taskman.run_on_main(lambda: self.log("Configured python._pth"))
+        system_utils.enable_python_import_site(constants.KOKORO_ENGINE_DIR)
+        mw.taskman.run_on_main(lambda: self.log("Configured python._pth"))
 
     def _run_command(self, cmd, status_msg, progress_val):
         mw.taskman.run_on_main(lambda: self.update_status(status_msg))

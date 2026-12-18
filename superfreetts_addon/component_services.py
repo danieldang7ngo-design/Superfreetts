@@ -671,37 +671,33 @@ class ServicesPage(component_common.ConfigComponentBase):
         service_card.style().unpolish(service_card)
         service_card.style().polish(service_card)
 
+    def _get_service_description_text(self, service, lang):
+        fee_key = f"service_fee_{service.service_fee.name}"
+        fee_text = i18n.get_text(fee_key, lang)
+
+        desc_key = f"service_description_{service.name}"
+        specific_desc = i18n.get_text(desc_key, lang)
+
+        if specific_desc != desc_key:
+            service_description = f'{fee_text}, {specific_desc}'
+        else:
+            type_key = f"service_type_{service.service_type.name}_description"
+            type_text = i18n.get_text(type_key, lang)
+            service_description = f'{fee_text}, {type_text}'
+
+        return service_description
+
+    def _get_service_description_label(self, service, lang):
+        service_description = self._get_service_description_text(service, lang)
+
+        service_description_label = aqt.qt.QLabel(service_description)
+        service_description_label.setMargin(0)
+        service_description_label.setWordWrap(True)
+        return service_description_label
+
     def draw_service(self, service, layout):
         logger.debug(f'draw_service {service.name}')
         lang = self.hypertts.get_ui_language()
-
-        def get_service_header_label(service):
-            header_label = gui_utils.get_service_header_label(service.name)
-            return header_label
-
-        def get_service_description_text(service, lang=lang):
-            fee_key = f"service_fee_{service.service_fee.name}"
-            fee_text = i18n.get_text(fee_key, lang)
-
-            desc_key = f"service_description_{service.name}"
-            specific_desc = i18n.get_text(desc_key, lang)
-
-            if specific_desc != desc_key:
-                service_description = f'{fee_text}, {specific_desc}'
-            else:
-                type_key = f"service_type_{service.service_type.name}_description"
-                type_text = i18n.get_text(type_key, lang)
-                service_description = f'{fee_text}, {type_text}'
-
-            return service_description
-
-        def get_service_description_label(service, lang=lang):
-            service_description = get_service_description_text(service, lang)
-
-            service_description_label = aqt.qt.QLabel(service_description)
-            service_description_label.setMargin(0)
-            service_description_label.setWordWrap(True)
-            return service_description_label
 
         combined_service_vlayout = aqt.qt.QVBoxLayout()
         combined_service_vlayout.setContentsMargins(16, 16, 16, 16)
@@ -713,7 +709,7 @@ class ServicesPage(component_common.ConfigComponentBase):
         collapse_button.setToolButtonStyle(aqt.qt.Qt.ToolButtonStyle.ToolButtonIconOnly)
         collapse_button.setStyleSheet("QToolButton { border: none; padding: 0 2px; }")
         header_row.addWidget(collapse_button)
-        header_row.addWidget(get_service_header_label(service))
+        header_row.addWidget(gui_utils.get_service_header_label(service.name))
 
         if service.service_fee.name == 'free':
             header_row.addSpacing(8)
@@ -749,11 +745,11 @@ class ServicesPage(component_common.ConfigComponentBase):
 
         header_row.addStretch()
         combined_service_vlayout.addLayout(header_row)
-        combined_service_vlayout.addWidget(get_service_description_label(service))
+        combined_service_vlayout.addWidget(self._get_service_description_label(service, lang))
 
         self.service_search_index[service.name] = self._build_service_search_text(
             service,
-            get_service_description_text(service, lang),
+            self._get_service_description_text(service, lang),
         )
 
         service_stack = aqt.qt.QWidget()

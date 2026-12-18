@@ -105,3 +105,9 @@ class ServiceBase(abc.ABC):
 
     def get_configuration_value_optional(self, key, default_value):
         return self._config.get(key, default_value)
+
+    def get_int_configuration_value(self, key, default_value):
+        try:
+            return int(self.get_configuration_value_optional(key, default_value))
+        except (TypeError, ValueError):
+            return default_value

@@ -8,6 +8,7 @@ from .downloader import TurboDownloader
 from .mms_engine_manager import MmsEngineManager
 from . import constants
 from . import logging_utils
+from . import system_utils
 from .download_sources import MMS_BASE_URL
 
 logger = logging_utils.get_child_logger(__name__)
@@ -323,28 +324,12 @@ class MmsInstallManager(QDialog):
                 QMessageBox.critical(self, i18n.get_text("generic_error", self.lang), f"{i18n.get_text('mms_manager_error_create_lexicon', self.lang)}: {e}")
                 return
         
-        import platform
-        if platform.system() == "Windows":
-            os.startfile(lexicon_path)
-        else:
-            try:
-                import subprocess
-                subprocess.Popen(['xdg-open', lexicon_path])
-            except Exception as e:
-                logger.debug(f'MMS: could not open the lexicon file with xdg-open: {e}')
+        system_utils.open_path(lexicon_path)
 
     def open_log_folder(self):
         from . import service_logger
         log_dir = service_logger.get_log_dir()
-        import platform
-        if platform.system() == "Windows":
-            os.startfile(log_dir)
-        else:
-            try:
-                import subprocess
-                subprocess.Popen(['xdg-open', log_dir])
-            except Exception as e:
-                logger.debug(f'MMS: could not open the log folder with xdg-open: {e}')
+        system_utils.open_path(log_dir)
 
     def load_languages(self):
         json_path = os.path.join(os.path.dirname(__file__), 'mms_languages.json')

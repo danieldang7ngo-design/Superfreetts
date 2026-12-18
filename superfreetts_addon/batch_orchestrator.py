@@ -522,82 +522,8 @@ class BatchOrchestrator:
         for service_name, chunk_items in all_chunks:
             chunks_by_service.setdefault(service_name, []).append(chunk_items)
 
-        def _submit_service_chunks(service_name: str, chunk_items_list: List[List[Tuple]]) -> None:
-            try:
-                for chunk_items in chunk_items_list:
-                    if not batch_status.must_continue:
-                        break
-                    try:
-                        self.hypertts.orchestrator.apply_deferred_engine_pools()
-                    except Exception as e:
-                        logger.debug(f'[BATCH] Deferred pool refresh skipped: {e}')
-                    executor_pool = self.executor.get_executor(service_name)
-                    while batch_status.must_continue:
-                        try:
-                            submit_kwargs = {}
-                            if isinstance(executor_pool, batch_executor.BoundedThreadPoolExecutor):
-                                submit_kwargs['timeout'] = 0.1
-                            try:
-                                future = executor_pool.submit(
-                                    self.hypertts._generate_audio_batch_task,
-                                    list(chunk_items),
-                                    **submit_kwargs,
-                                )
-                            except RuntimeError as exc:
-                                # A concurrent refresh may have shut down the
-                                # pool this thread captured.  Retry once on the
-                                # freshly rebuilt executor instead of failing
-                                # the whole submit.
-                                if 'cannot schedule new futures after shutdown' not in str(exc).lower():
-                                    raise
-                                try:
-                                    self.hypertts.orchestrator.refresh_engine_pools_for_current_ram()
-                                except Exception as e:
-                                    logger.warning(f'[BATCH] Pool refresh failed during submit retry: {e}')
-                                # If the pool is still shut down (refresh was
-                                # deferred or did not rebuild), force a new
-                                # executor before retrying.
-                                try:
-                                    current_executor = getattr(self.hypertts.orchestrator, 'executor', None)
-                                    if getattr(current_executor, '_shutdown', False):
-                                        rebuilt = batch_executor.get_multi_engine_executor(
-                                            engine_config=getattr(current_executor, 'engine_config', None) or {}
-                                        )
-                                        self.hypertts.orchestrator.executor = rebuilt
-                                        self.hypertts.executor = rebuilt
-                                except Exception as e:
-                                    logger.warning(f'[BATCH] Forced executor rebuild failed: {e}')
-                                try:
-                                    self.hypertts.orchestrator.apply_deferred_engine_pools()
-                                except Exception as e:
-                                    logger.debug(f'[BATCH] Deferred pool refresh skipped: {e}')
-                                executor_pool = self.executor.get_executor(service_name)
-                                submit_kwargs = {}
-                                if isinstance(executor_pool, batch_executor.BoundedThreadPoolExecutor):
-                                    submit_kwargs['timeout'] = 0.1
-                                future = executor_pool.submit(
-                                    self.hypertts._generate_audio_batch_task,
-                                    list(chunk_items),
-                                    **submit_kwargs,
-                                )
-                            with future_lock:
-                                future_to_chunk[future] = list(chunk_items)
-                            batch_status.register_future(future)
-                            break
-                        except TimeoutError:
-                            time.sleep(0.05)
-                        except Exception as e:
-                            logger.error(f"[BATCH] Submit error for {service_name}: {e}")
-                            submit_error[0] = e
-                            break
-                    if not batch_status.must_continue:
-                        break
-            except Exception as e:
-                logger.error(f"[BATCH] Submit thread error for {service_name}: {e}")
-                submit_error[0] = e
-
         for service_name, chunk_items_list in chunks_by_service.items():
-            thread = threading.Thread(target=_submit_service_chunks, args=(service_name, chunk_items_list), daemon=True)
+            thread = threading.Thread(target=self._submit_service_chunks, args=(service_name, chunk_items_list, batch_status, future_to_chunk, future_lock, submit_error), daemon=True)
             thread.start()
             submit_threads.append(thread)
         stall_timeout_seconds = float(batch_constants.BATCH_STALL_TIMEOUT_SECONDS)
@@ -682,6 +608,80 @@ class BatchOrchestrator:
 
         checkpoint.flush()
         return audio_cache
+
+    def _submit_service_chunks(self, service_name: str, chunk_items_list: List[List[Tuple]], batch_status: Any, future_to_chunk: Dict, future_lock: threading.Lock, submit_error: List) -> None:
+        try:
+            for chunk_items in chunk_items_list:
+                if not batch_status.must_continue:
+                    break
+                try:
+                    self.hypertts.orchestrator.apply_deferred_engine_pools()
+                except Exception as e:
+                    logger.debug(f'[BATCH] Deferred pool refresh skipped: {e}')
+                executor_pool = self.executor.get_executor(service_name)
+                while batch_status.must_continue:
+                    try:
+                        submit_kwargs = {}
+                        if isinstance(executor_pool, batch_executor.BoundedThreadPoolExecutor):
+                            submit_kwargs['timeout'] = 0.1
+                        try:
+                            future = executor_pool.submit(
+                                self.hypertts._generate_audio_batch_task,
+                                list(chunk_items),
+                                **submit_kwargs,
+                            )
+                        except RuntimeError as exc:
+                            # A concurrent refresh may have shut down the
+                            # pool this thread captured.  Retry once on the
+                            # freshly rebuilt executor instead of failing
+                            # the whole submit.
+                            if 'cannot schedule new futures after shutdown' not in str(exc).lower():
+                                raise
+                            try:
+                                self.hypertts.orchestrator.refresh_engine_pools_for_current_ram()
+                            except Exception as e:
+                                logger.warning(f'[BATCH] Pool refresh failed during submit retry: {e}')
+                            # If the pool is still shut down (refresh was
+                            # deferred or did not rebuild), force a new
+                            # executor before retrying.
+                            try:
+                                current_executor = getattr(self.hypertts.orchestrator, 'executor', None)
+                                if getattr(current_executor, '_shutdown', False):
+                                    rebuilt = batch_executor.get_multi_engine_executor(
+                                        engine_config=getattr(current_executor, 'engine_config', None) or {}
+                                    )
+                                    self.hypertts.orchestrator.executor = rebuilt
+                                    self.hypertts.executor = rebuilt
+                            except Exception as e:
+                                logger.warning(f'[BATCH] Forced executor rebuild failed: {e}')
+                            try:
+                                self.hypertts.orchestrator.apply_deferred_engine_pools()
+                            except Exception as e:
+                                logger.debug(f'[BATCH] Deferred pool refresh skipped: {e}')
+                            executor_pool = self.executor.get_executor(service_name)
+                            submit_kwargs = {}
+                            if isinstance(executor_pool, batch_executor.BoundedThreadPoolExecutor):
+                                submit_kwargs['timeout'] = 0.1
+                            future = executor_pool.submit(
+                                self.hypertts._generate_audio_batch_task,
+                                list(chunk_items),
+                                **submit_kwargs,
+                            )
+                        with future_lock:
+                            future_to_chunk[future] = list(chunk_items)
+                        batch_status.register_future(future)
+                        break
+                    except TimeoutError:
+                        time.sleep(0.05)
+                    except Exception as e:
+                        logger.error(f"[BATCH] Submit error for {service_name}: {e}")
+                        submit_error[0] = e
+                        break
+                if not batch_status.must_continue:
+                    break
+        except Exception as e:
+            logger.error(f"[BATCH] Submit thread error for {service_name}: {e}")
+            submit_error[0] = e
 
     def _fill_missing_results(self, tasks: List[Dict], dedup_map: Dict, audio_cache: Dict, batch_status: Any, checkpoint: Any) -> int:
         """Mark notes whose audio never arrived as failed.

@@ -7,6 +7,7 @@ from typing import Optional, Callable
 
 from . import archive_utils
 from . import logging_utils
+from . import system_utils
 from .downloader import TurboDownloader
 from . import constants
 from .download_sources import (
@@ -151,17 +152,8 @@ class EngineManager:
     @staticmethod
     def _configure_python_pth():
         """Uncomment 'import site' in ._pth file to enable site-packages."""
-        pth_files = [f for f in os.listdir(constants.SHARED_ENGINE_DIR) if f.endswith('._pth')]
-        if pth_files:
-            pth_path = os.path.join(constants.SHARED_ENGINE_DIR, pth_files[0])
-            with open(pth_path, 'r') as f:
-                content = f.read()
-            
-            if '#import site' in content:
-                content = content.replace('#import site', 'import site')
-                with open(pth_path, 'w') as f:
-                    f.write(content)
-                logger.info("EngineManager: Configured python._pth")
+        if system_utils.enable_python_import_site(constants.SHARED_ENGINE_DIR):
+            logger.info("EngineManager: Configured python._pth")
 
     @staticmethod
     def _run_command(cmd):

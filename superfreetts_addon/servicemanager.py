@@ -388,12 +388,9 @@ class ServiceManager():
                 for service_name in loaded_expensive:
                     if service_name in self.services:
                         service = self.services[service_name]
-                        enabled = enabled_map.get(service_name, False)
-                        service.enabled = enabled
+                        enabled, config_for_service = self._apply_configuration_to_service(self._configuration_model, service_name, service)
                         logger.info(f'Set {service_name}.enabled = {enabled}')
                         if enabled:
-                            config_for_service = service_config.get(service_name, {})
-                            service.configure(config_for_service)
                             logger.info(f'Applied configuration to {service_name}: {config_for_service}')
                     else:
                         logger.warning(f'Loaded expensive service {service_name} not found in self.services')
@@ -479,11 +476,16 @@ class ServiceManager():
 
         # Apply saved configuration to this newly instantiated service
         if self._configuration_model is not None:
-            enabled = self._configuration_model.get_service_enabled_map().get(service_name, False)
-            instance.enabled = enabled
-            if enabled:
-                service_config = self._configuration_model.get_service_config().get(service_name, {})
-                instance.configure(service_config)
+            self._apply_configuration_to_service(self._configuration_model, service_name, instance)
+
+    def _apply_configuration_to_service(self, configuration_model, service_name, service):
+        enabled = configuration_model.get_service_enabled_map().get(service_name, False)
+        service.enabled = enabled
+        config_for_service = {}
+        if enabled:
+            config_for_service = configuration_model.get_service_config().get(service_name, {})
+            service.configure(config_for_service)
+        return enabled, config_for_service
 
     def _apply_configuration_to_services(self, configuration_model):
         """Apply configuration to all instantiated services."""
@@ -491,11 +493,7 @@ class ServiceManager():
             if service_name not in self.services:
                 logger.debug(f'service {service_name} not instantiated, skipping configuration')
                 continue
-            service = self.services[service_name]
-            service.enabled = enabled
-            if enabled:
-                service_config = configuration_model.get_service_config().get(service_name, {})
-                service.configure(service_config)
+            self._apply_configuration_to_service(configuration_model, service_name, self.services[service_name])
 
     # =====================================
     # Service Access

@@ -50,17 +50,9 @@ class MmsTTS(service.ServiceBase):
             mms_engine_dir = constants.MMS_ENGINE_DIR
             if os.path.exists(mms_engine_dir):
                 # Fix ._pth if needed
-                pth_files = [f for f in os.listdir(mms_engine_dir) if f.endswith('._pth')]
-                if pth_files:
-                    pth_path = os.path.join(mms_engine_dir, pth_files[0])
-                    with open(pth_path, 'r') as f:
-                        content = f.read()
-                    
-                    if '#import site' in content:
-                        logger.info("MmsTTS: Proactively enabling 'import site' in .pth file")
-                        content = content.replace('#import site', 'import site')
-                        with open(pth_path, 'w') as f:
-                            f.write(content)
+                from .. import system_utils
+                if system_utils.enable_python_import_site(mms_engine_dir):
+                    logger.info("MmsTTS: Proactively enabling 'import site' in .pth file")
             
             # Check if MMS engine needs installation
             if not MmsEngineManager.is_installed():

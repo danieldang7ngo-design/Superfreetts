@@ -10,6 +10,7 @@ from . import i18n
 from . import logging_utils
 from . import gui_utils
 from . import http_utils
+from . import system_utils
 from .downloader import TurboDownloader
 from .download_sources import (
     PIPER_HF_BASE_URL,
@@ -238,15 +239,7 @@ class PiperManagerDialog(QDialog):
         log_dir = os.path.join(addon_dir, 'user_files')
         if not os.path.exists(log_dir):
             os.makedirs(log_dir, exist_ok=True)
-        import platform
-        if platform.system() == "Windows":
-            os.startfile(log_dir)
-        else:
-            try:
-                import subprocess
-                subprocess.Popen(['xdg-open', log_dir])
-            except Exception as e:
-                logger.debug(f'Piper: could not open the log folder with xdg-open: {e}')
+        system_utils.open_path(log_dir)
 
     def load_voices(self):
         self.worker = PiperDownloadWorker(lang=self.lang)

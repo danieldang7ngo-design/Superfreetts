@@ -10,6 +10,34 @@ from . import version
 logger = logging_utils.get_child_logger(__name__)
 
 
+def build_release_notes_html(release_entries, lang):
+    sections = []
+    for entry in release_entries:
+        title = entry.title.get(lang) or entry.title.get("en") or entry.version
+        bullets = entry.bullets.get(lang) or entry.bullets.get("en") or []
+        bullet_html = "".join(f"<li>{html.escape(item)}</li>" for item in bullets)
+        sections.append(
+            f"""
+            <div style="margin-bottom: 18px;">
+                <div style="font-size: 18px; font-weight: bold; color: {constants.COLOR_PRIMARY};">
+                    v{html.escape(entry.version)} - {html.escape(title)}
+                </div>
+                <ul style="margin-top: 8px; line-height: 1.7;">
+                    {bullet_html}
+                </ul>
+            </div>
+            """
+        )
+
+    return f"""
+    <html>
+        <body style="font-family: Segoe UI, Arial, sans-serif;">
+            {''.join(sections)}
+        </body>
+    </html>
+    """
+
+
 class ReleaseNotesDialog(aqt.qt.QDialog):
     def __init__(self, hypertts, release_entries, current_version, parent=None):
         super().__init__(parent)
@@ -99,28 +127,4 @@ class ReleaseNotesDialog(aqt.qt.QDialog):
         layout.addLayout(button_row)
 
     def _build_html(self, lang: str) -> str:
-        sections = []
-        for entry in self.release_entries:
-            title = entry.title.get(lang) or entry.title.get("en") or entry.version
-            bullets = entry.bullets.get(lang) or entry.bullets.get("en") or []
-            bullet_html = "".join(f"<li>{html.escape(item)}</li>" for item in bullets)
-            sections.append(
-                f"""
-                <div style="margin-bottom: 18px;">
-                    <div style="font-size: 18px; font-weight: bold; color: {constants.COLOR_PRIMARY};">
-                        v{html.escape(entry.version)} - {html.escape(title)}
-                    </div>
-                    <ul style="margin-top: 8px; line-height: 1.7;">
-                        {bullet_html}
-                    </ul>
-                </div>
-                """
-            )
-
-        return f"""
-        <html>
-            <body style="font-family: Segoe UI, Arial, sans-serif;">
-                {''.join(sections)}
-            </body>
-        </html>
-        """
+        return build_release_notes_html(self.release_entries, lang)

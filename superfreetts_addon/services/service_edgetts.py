@@ -403,12 +403,6 @@ class EdgeTTS(service.ServiceBase):
             'debug_logging': ('bool', 'Enable Debug Logging for EdgeTTS', False)
         }
 
-    def _get_int_config(self, key, default_value):
-        try:
-            return int(self.get_configuration_value_optional(key, default_value))
-        except (TypeError, ValueError):
-            return default_value
-
     def _build_edge_options(self, options: dict):
         speed_val = int(options.get('speed', 0) or 0)
         pitch_val = int(options.get('pitch', 0) or 0)
@@ -633,6 +627,43 @@ class EdgeTTS(service.ServiceBase):
             return results[0]
         raise errors.RequestError(source_text, voice, "EdgeTTS failed to generate audio")
 
+    def _read_batch_settings(self):
+        debug_enabled = self.get_configuration_value_optional('debug_logging', False)
+        max_retries = self.get_int_configuration_value('max_retries', DEFAULT_MAX_RETRIES)
+        initial_delay_min_ms = self.get_int_configuration_value('initial_delay_min_ms', DEFAULT_INITIAL_DELAY_MIN_MS)
+        initial_delay_max_ms = self.get_int_configuration_value('initial_delay_max_ms', DEFAULT_INITIAL_DELAY_MAX_MS)
+        wave_start_stagger_ms = self.get_int_configuration_value('wave_start_stagger_ms', DEFAULT_WAVE_START_STAGGER_MS)
+        retry_backoff_seconds = self.get_int_configuration_value('retry_backoff_seconds', DEFAULT_RETRY_BACKOFF_SECONDS)
+        requested_workers = self.get_int_configuration_value('concurrency_workers', batch_constants.EDGETTS_MAX_WORKERS)
+        concurrency_workers = min(batch_constants.EDGETTS_MAX_WORKERS, max(1, requested_workers))
+        # Adaptive pacing is opt-in and only engages on a batch big enough to
+        # trip the server limit; the pacer itself decides from unique_tasks.
+        # Both reserve() AND note() are gated on `pacing_active`: with the
+        # option off nothing is reserved or recorded, so a run's pacer_*
+        # metrics stay 0/None instead of reporting a rate nobody applied.
+        pacing_enabled = bool(self.get_configuration_value_optional('pacing_enabled', False))
+        pacing_active = pacing_enabled and edgetts_pacer.pacer.enabled
+        if not pacing_active and edgetts_pacer.pacer.enabled:
+            # The pacer is process-wide.  If a previous batch (or another
+            # caller) left it enabled, clear it here so this call cannot
+            # inherit a rate it never asked for.
+            edgetts_pacer.pacer.reset()
+
+        if initial_delay_max_ms < initial_delay_min_ms:
+            initial_delay_min_ms, initial_delay_max_ms = initial_delay_max_ms, initial_delay_min_ms
+
+        return {
+            'debug_enabled': debug_enabled,
+            'max_retries': max_retries,
+            'initial_delay_min_ms': initial_delay_min_ms,
+            'initial_delay_max_ms': initial_delay_max_ms,
+            'wave_start_stagger_ms': wave_start_stagger_ms,
+            'retry_backoff_seconds': retry_backoff_seconds,
+            'requested_workers': requested_workers,
+            'concurrency_workers': concurrency_workers,
+            'pacing_active': pacing_active,
+        }
+
     def get_tts_audio_batch(self, source_texts: List[str], voice: voice.TtsVoice_v3, options: dict) -> List[Optional[bytes]]:
         """
         Synthesize multiple texts in one asyncio loop, at most
@@ -660,29 +691,16 @@ class EdgeTTS(service.ServiceBase):
         if not source_texts:
             return []
 
-        debug_enabled = self.get_configuration_value_optional('debug_logging', False)
-        max_retries = self._get_int_config('max_retries', DEFAULT_MAX_RETRIES)
-        initial_delay_min_ms = self._get_int_config('initial_delay_min_ms', DEFAULT_INITIAL_DELAY_MIN_MS)
-        initial_delay_max_ms = self._get_int_config('initial_delay_max_ms', DEFAULT_INITIAL_DELAY_MAX_MS)
-        wave_start_stagger_ms = self._get_int_config('wave_start_stagger_ms', DEFAULT_WAVE_START_STAGGER_MS)
-        retry_backoff_seconds = self._get_int_config('retry_backoff_seconds', DEFAULT_RETRY_BACKOFF_SECONDS)
-        requested_workers = self._get_int_config('concurrency_workers', batch_constants.EDGETTS_MAX_WORKERS)
-        concurrency_workers = min(batch_constants.EDGETTS_MAX_WORKERS, max(1, requested_workers))
-        # Adaptive pacing is opt-in and only engages on a batch big enough to
-        # trip the server limit; the pacer itself decides from unique_tasks.
-        # Both reserve() AND note() are gated on `pacing_active`: with the
-        # option off nothing is reserved or recorded, so a run's pacer_*
-        # metrics stay 0/None instead of reporting a rate nobody applied.
-        pacing_enabled = bool(self.get_configuration_value_optional('pacing_enabled', False))
-        pacing_active = pacing_enabled and edgetts_pacer.pacer.enabled
-        if not pacing_active and edgetts_pacer.pacer.enabled:
-            # The pacer is process-wide.  If a previous batch (or another
-            # caller) left it enabled, clear it here so this call cannot
-            # inherit a rate it never asked for.
-            edgetts_pacer.pacer.reset()
-
-        if initial_delay_max_ms < initial_delay_min_ms:
-            initial_delay_min_ms, initial_delay_max_ms = initial_delay_max_ms, initial_delay_min_ms
+        settings = self._read_batch_settings()
+        debug_enabled = settings['debug_enabled']
+        max_retries = settings['max_retries']
+        initial_delay_min_ms = settings['initial_delay_min_ms']
+        initial_delay_max_ms = settings['initial_delay_max_ms']
+        wave_start_stagger_ms = settings['wave_start_stagger_ms']
+        retry_backoff_seconds = settings['retry_backoff_seconds']
+        requested_workers = settings['requested_workers']
+        concurrency_workers = settings['concurrency_workers']
+        pacing_active = settings['pacing_active']
 
         normalized_texts = [self._normalize_text(text) for text in source_texts]
         run = edgetts_metrics.start_call(

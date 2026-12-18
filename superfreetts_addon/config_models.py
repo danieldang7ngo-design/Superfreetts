@@ -833,6 +833,30 @@ def deserialize_preset_mapping_rules(preset_mapping_rules_config):
 
 
 
+def _convert_voice_selection(voice_selection):
+    def voice_to_voice_id_conversion(voice_data):
+        service = voice_data['service']
+        voice_key = voice_data['voice_key']
+        if service in ['ElevenLabs', 'OpenAI']:
+            if 'language' in voice_key:
+                del voice_key['language']
+        return {'service': service, 'voice_key': voice_key}
+
+    if voice_selection.get('voice_selection_mode') == 'single':
+        voice_data = voice_selection.get('voice', {}).get('voice', {})
+        if voice_data:
+            voice_selection['voice'] = {
+                'options': voice_selection.get('voice', {}).get('options', {}),
+                'voice_id': voice_to_voice_id_conversion(voice_data)
+            }
+    elif voice_selection.get('voice_selection_mode') in ['priority', 'random', 'sequence']:
+        for voice_entry in voice_selection.get('voice_list', []):
+            voice_data = voice_entry.get('voice', {})
+            if voice_data:
+                voice_entry['voice_id'] = voice_to_voice_id_conversion(voice_data)
+                voice_entry.pop('voice', None)
+
+
 def migrate_configuration(anki_utils, config):
     # Rule: a migration never rewrites a setting the user picked.  It may add
     # missing containers, convert legacy shapes and bump the schema; worker
@@ -861,49 +885,15 @@ def migrate_configuration(anki_utils, config):
                 presets.setdefault(batch_uuid, batch)
 
     if current_config_schema_version < 3:
-        def voice_to_voice_id_conversion(voice_data):
-            service = voice_data['service']
-            voice_key = voice_data['voice_key']
-            if service in ['ElevenLabs', 'OpenAI']:
-                if 'language' in voice_key:
-                    del voice_key['language']
-            return {'service': service, 'voice_key': voice_key}
-
         presets_config = config.get(constants.CONFIG_PRESETS, {})
         for preset in presets_config.values():
-            voice_selection = preset.get('voice_selection', {})
-            if voice_selection.get('voice_selection_mode') == 'single':
-                voice_data = voice_selection.get('voice', {}).get('voice', {})
-                if voice_data:
-                    voice_selection['voice'] = {
-                        'options': voice_selection.get('voice', {}).get('options', {}),
-                        'voice_id': voice_to_voice_id_conversion(voice_data)
-                    }
-            elif voice_selection.get('voice_selection_mode') in ['priority', 'random', 'sequence']:
-                for voice_entry in voice_selection.get('voice_list', []):
-                    voice_data = voice_entry.get('voice', {})
-                    if voice_data:
-                        voice_entry['voice_id'] = voice_to_voice_id_conversion(voice_data)
-                        voice_entry.pop('voice', None)
+            _convert_voice_selection(preset.get('voice_selection', {}))
 
         realtime_config = config.get('realtime_config', {})
         for side_config in realtime_config.values():
             for side in ['front', 'back']:
                 if side in side_config and 'voice_selection' in side_config[side]:
-                    voice_selection = side_config[side]['voice_selection']
-                    if voice_selection.get('voice_selection_mode') == 'single':
-                        voice_data = voice_selection.get('voice', {}).get('voice', {})
-                        if voice_data:
-                            voice_selection['voice'] = {
-                                'options': voice_selection.get('voice', {}).get('options', {}),
-                                'voice_id': voice_to_voice_id_conversion(voice_data)
-                            }
-                    elif voice_selection.get('voice_selection_mode') in ['priority', 'random', 'sequence']:
-                        for voice_entry in voice_selection.get('voice_list', []):
-                            voice_data = voice_entry.get('voice', {})
-                            if voice_data:
-                                voice_entry['voice_id'] = voice_to_voice_id_conversion(voice_data)
-                                voice_entry.pop('voice', None)
+                    _convert_voice_selection(side_config[side]['voice_selection'])
 
     if current_config_schema_version < 6:
         # Never clear user data here.  Older builds wiped presets, mapping rules
@@ -915,10 +905,6 @@ def migrate_configuration(anki_utils, config):
             serialize_preset_mapping_rules(PresetMappingRules()),
         )
         config.setdefault(constants.CONFIG_REALTIME_CONFIG, {})
-
-    if current_config_schema_version < 7:
-        if constants.CONFIG_WORKFLOWS not in config:
-            config[constants.CONFIG_WORKFLOWS] = {}
 
     # Update config schema version
     config[constants.CONFIG_SCHEMA] = constants.CONFIG_SCHEMA_VERSION

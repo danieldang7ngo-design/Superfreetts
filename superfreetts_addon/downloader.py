@@ -8,6 +8,7 @@ from urllib.parse import urlparse
 import shutil
 from typing import Callable, Optional
 from . import logging_utils
+from . import http_utils
 
 logger = logging_utils.get_child_logger(__name__)
 
@@ -61,7 +62,7 @@ class TurboDownloader:
     def _get_file_info(self):
         try:
             req = urllib.request.Request(self.url, method='HEAD')
-            req.add_header('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
+            req.add_header('User-Agent', http_utils.DOWNLOAD_USER_AGENT)
             # URL comes from a pinned source; scheme is validated in __init__.
             with urllib.request.urlopen(req, timeout=30) as resp:  # nosec B310
                 headers = {k.lower(): v for k, v in resp.headers.items()}
@@ -79,7 +80,7 @@ class TurboDownloader:
             try:
                 req = urllib.request.Request(self.url)
                 req.add_header('Range', f'bytes={start}-{end}')
-                req.add_header('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
+                req.add_header('User-Agent', http_utils.DOWNLOAD_USER_AGENT)
                 
                 # URL comes from a pinned source; scheme is validated in __init__.
                 with urllib.request.urlopen(req, timeout=60) as resp:  # nosec B310
@@ -214,7 +215,7 @@ class TurboDownloader:
         """Single-connection fallback with a timeout and resumable-free cleanup."""
         temp_path = self.dest + ".download"
         req = urllib.request.Request(self.url)
-        req.add_header('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
+        req.add_header('User-Agent', http_utils.DOWNLOAD_USER_AGENT)
         try:
             # URL comes from a pinned source; scheme is validated in __init__.
             with urllib.request.urlopen(req, timeout=60) as resp:  # nosec B310

@@ -2,6 +2,7 @@
 import os
 import multiprocessing
 import platform
+import subprocess
 import logging
 from typing import Any, Dict, Optional, Set, Tuple
 
@@ -418,3 +419,29 @@ def get_total_cpu_count():
         return multiprocessing.cpu_count()
     except Exception:
         return 4 # Safety fallback
+
+
+def open_path(path: str) -> bool:
+    if platform.system() == "Windows":
+        os.startfile(path)
+        return True
+    try:
+        subprocess.Popen(['xdg-open', path])
+        return True
+    except Exception as e:
+        logger.debug(f'could not open path with xdg-open: {e}')
+        return False
+
+
+def enable_python_import_site(engine_dir: str) -> bool:
+    pth_files = [f for f in os.listdir(engine_dir) if f.endswith('._pth')]
+    if not pth_files:
+        return False
+    pth_path = os.path.join(engine_dir, pth_files[0])
+    with open(pth_path, 'r', encoding='utf-8') as f:
+        content = f.read()
+    if '#import site' not in content:
+        return False
+    with open(pth_path, 'w', encoding='utf-8', newline='') as f:
+        f.write(content.replace('#import site', 'import site'))
+    return True

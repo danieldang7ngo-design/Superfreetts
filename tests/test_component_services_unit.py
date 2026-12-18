@@ -787,3 +787,15 @@ def test_cancel_button_closes_without_saving(qt):
 
     page.dialog.close.assert_called_once()
     page.hypertts.save_configuration.assert_not_called()
+
+
+def test_service_description_text_prefers_service_specific_description():
+    page = make_page()
+    service = FakeService(name="EdgeTTS", kind="tts")
+    assert page._get_service_description_text(service, "en") == i18n.get_text("service_fee_free", "en") + ", " + i18n.get_text("service_description_EdgeTTS", "en")
+
+
+def test_service_description_text_falls_back_to_type_description():
+    page = make_page()
+    service = FakeService(name="Duden", kind="dictionary")
+    assert page._get_service_description_text(service, "en") == i18n.get_text("service_fee_free", "en") + ", " + i18n.get_text("service_type_dictionary_description", "en")

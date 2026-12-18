@@ -7,6 +7,7 @@ from typing import Optional, Callable, Tuple
 from . import archive_utils
 from . import logging_utils
 from . import service_logger
+from . import system_utils
 from .downloader import TurboDownloader
 from . import constants
 from .download_sources import (
@@ -232,17 +233,8 @@ class MmsEngineManager:
     def _configure_python_pth():
         """Uncomment 'import site' in ._pth file to enable site-packages."""
         try:
-            pth_files = [f for f in os.listdir(constants.MMS_ENGINE_DIR) if f.endswith('._pth')]
-            if pth_files:
-                pth_path = os.path.join(constants.MMS_ENGINE_DIR, pth_files[0])
-                with open(pth_path, 'r') as f:
-                    content = f.read()
-
-                if '#import site' in content:
-                    content = content.replace('#import site', 'import site')
-                    with open(pth_path, 'w') as f:
-                        f.write(content)
-                    logger.info("MmsEngineManager: Enabled 'import site' in ._pth")
+            if system_utils.enable_python_import_site(constants.MMS_ENGINE_DIR):
+                logger.info("MmsEngineManager: Enabled 'import site' in ._pth")
         except Exception as e:
             logger.error(f"MmsEngineManager: Failed to configure Python pth: {e}")
             raise

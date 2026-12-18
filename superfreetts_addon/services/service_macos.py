@@ -473,12 +473,6 @@ class MacOS(service.ServiceBase):
             ),
         }
 
-    def _get_int_config(self, key, default_value):
-        try:
-            return int(self.get_configuration_value_optional(key, default_value))
-        except (TypeError, ValueError):
-            return default_value
-
     def voice_list(self) -> List[voice.TtsVoice_v3]:
         if platform.system() != "Darwin":
             logger.info(f'running on os {os.name}, disabling {self.name} service')
@@ -578,7 +572,7 @@ class MacOS(service.ServiceBase):
             fd, mp3_temp_audio_path = tempfile.mkstemp(suffix='.mp3', prefix='superfreetts_macos')
             os.close(fd)
 
-            concurrency_workers = self._get_int_config('concurrency_workers', DEFAULT_MACOS_CONCURRENCY_WORKERS)
+            concurrency_workers = self.get_int_configuration_value('concurrency_workers', DEFAULT_MACOS_CONCURRENCY_WORKERS)
             request_gate = _get_request_gate(concurrency_workers)
             request_gate.acquire()
             try:

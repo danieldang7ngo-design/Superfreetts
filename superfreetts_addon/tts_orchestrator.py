@@ -72,12 +72,7 @@ class TTSOrchestrator:
         keep their previous behaviour instead of accidentally disabling
         everything.
         """
-        service_to_pool = {
-            'PiperTTS': 'Piper',
-            'KokoroTTS': 'Kokoro',
-            'MmsTTS': 'MMS',
-            'SupertonicTTS': 'Supertonic',
-        }
+        service_to_pool = {name: pool for name, pool in SERVICE_POOL_MAP.items() if pool != 'EdgeTTS'}
 
         if enabled_services is None:
             try:
@@ -111,39 +106,10 @@ class TTSOrchestrator:
         # Unknown/Mock object: preserve the previous all-local behaviour.
         return set(service_to_pool.values())
 
-    def build_engine_config(
-        self,
-        service_config_map: dict,
-        enabled_services=None,
-    ) -> dict:
-        cpu_default = max(1, system_utils.get_cpu_threads())
-        max_workers = system_utils.get_max_workers()
-        available_ram_mb = system_utils.get_available_ram_mb()
-        ram_source = system_utils.get_ram_detection_source()
-        service_config_map = service_config_map or {}
-
-        service_pool_map = {
-            'PiperTTS': 'Piper',
-            'KokoroTTS': 'Kokoro',
-            'EdgeTTS': 'EdgeTTS',
-            'MmsTTS': 'MMS',
-            'SupertonicTTS': 'Supertonic',
-        }
-        ram_per_pool_mb = {
-            'Piper': RAM_PER_PROCESS_MB_ESTIMATE['PiperTTS'],
-            'Kokoro': RAM_PER_PROCESS_MB_ESTIMATE['KokoroTTS'],
-            'MMS': RAM_PER_PROCESS_MB_ESTIMATE['MmsTTS'],
-            'Supertonic': RAM_PER_PROCESS_MB_ESTIMATE['SupertonicTTS'],
-        }
-
-        enabled_pools = self._enabled_local_pools(enabled_services)
-
-        # Collect user overrides first.  Local overrides are preserved; the
-        # only hard limits are the existing max-worker ceiling (warned) and
-        # the EdgeTTS network cap handled below.
+    def _collect_manual_worker_overrides(self, service_config_map, max_workers):
         manual_workers: Dict[str, int] = {}
         manual_service_by_pool: Dict[str, str] = {}
-        for service_name, pool_name in service_pool_map.items():
+        for service_name, pool_name in SERVICE_POOL_MAP.items():
             if pool_name == 'EdgeTTS':
                 continue
             service_config = service_config_map.get(service_name, {}) or {}
@@ -168,12 +134,9 @@ class TTSOrchestrator:
                 requested = max_workers
             manual_workers[pool_name] = requested
             manual_service_by_pool[pool_name] = service_name
+        return manual_workers, manual_service_by_pool
 
-        # Safety ceiling for automatic Kokoro scaling (see
-        # KOKORO_MAX_AUTO_WORKERS).  Applied to the CPU cap handed to the
-        # allocator so it also holds when available RAM cannot be measured;
-        # an explicit per-service override bypasses it.
-        cpu_caps = {pool: cpu_default for pool in ram_per_pool_mb}
+    def _apply_kokoro_auto_cap(self, cpu_caps, enabled_pools, manual_workers):
         if 'Kokoro' in enabled_pools and 'Kokoro' not in manual_workers:
             capped_kokoro = min(cpu_caps['Kokoro'], KOKORO_MAX_AUTO_WORKERS)
             if capped_kokoro < cpu_caps['Kokoro']:
@@ -184,6 +147,61 @@ class TTSOrchestrator:
                     f'set concurrency_workers manually to override.'
                 )
             cpu_caps['Kokoro'] = capped_kokoro
+        return cpu_caps
+
+    def _resolve_edgetts_concurrency(self, service_config_map):
+        service_name = 'EdgeTTS'
+        service_config = service_config_map.get(service_name, {}) or {}
+        requested_concurrency = service_config.get('concurrency_workers')
+        if requested_concurrency:
+            try:
+                requested = int(requested_concurrency)
+            except (TypeError, ValueError):
+                requested = batch_constants.EDGETTS_MAX_WORKERS
+            if requested > batch_constants.EDGETTS_MAX_WORKERS:
+                logger.warning(
+                    f'Service {service_name} concurrency_workers ({requested}) '
+                    f'exceeds max ({batch_constants.EDGETTS_MAX_WORKERS}), capping'
+                )
+            concurrency = min(
+                batch_constants.EDGETTS_MAX_WORKERS,
+                max(1, requested),
+            )
+        else:
+            concurrency = batch_constants.EDGETTS_MAX_WORKERS
+        return int(concurrency)
+
+    def build_engine_config(
+        self,
+        service_config_map: dict,
+        enabled_services=None,
+    ) -> dict:
+        cpu_default = max(1, system_utils.get_cpu_threads())
+        max_workers = system_utils.get_max_workers()
+        available_ram_mb = system_utils.get_available_ram_mb()
+        ram_source = system_utils.get_ram_detection_source()
+        service_config_map = service_config_map or {}
+
+        ram_per_pool_mb = {
+            'Piper': RAM_PER_PROCESS_MB_ESTIMATE['PiperTTS'],
+            'Kokoro': RAM_PER_PROCESS_MB_ESTIMATE['KokoroTTS'],
+            'MMS': RAM_PER_PROCESS_MB_ESTIMATE['MmsTTS'],
+            'Supertonic': RAM_PER_PROCESS_MB_ESTIMATE['SupertonicTTS'],
+        }
+
+        enabled_pools = self._enabled_local_pools(enabled_services)
+
+        # Collect user overrides first.  Local overrides are preserved; the
+        # only hard limits are the existing max-worker ceiling (warned) and
+        # the EdgeTTS network cap handled below.
+        manual_workers, manual_service_by_pool = self._collect_manual_worker_overrides(service_config_map, max_workers)
+
+        # Safety ceiling for automatic Kokoro scaling (see
+        # KOKORO_MAX_AUTO_WORKERS).  Applied to the CPU cap handed to the
+        # allocator so it also holds when available RAM cannot be measured;
+        # an explicit per-service override bypasses it.
+        cpu_caps = {pool: cpu_default for pool in ram_per_pool_mb}
+        cpu_caps = self._apply_kokoro_auto_cap(cpu_caps, enabled_pools, manual_workers)
 
         allocation, budget_meta = system_utils.allocate_local_engine_workers(
             cpu_caps=cpu_caps,
@@ -222,7 +240,7 @@ class TTSOrchestrator:
                 and workers < cpu_default
             ):
                 service_name = next(
-                    name for name, pool in service_pool_map.items()
+                    name for name, pool in SERVICE_POOL_MAP.items()
                     if pool == pool_name
                 )
                 logger.info(
@@ -263,26 +281,9 @@ class TTSOrchestrator:
                 )
 
         engine_config = {}
-        for service_name, pool_name in service_pool_map.items():
+        for service_name, pool_name in SERVICE_POOL_MAP.items():
             if service_name == 'EdgeTTS':
-                service_config = service_config_map.get(service_name, {}) or {}
-                requested_concurrency = service_config.get('concurrency_workers')
-                if requested_concurrency:
-                    try:
-                        requested = int(requested_concurrency)
-                    except (TypeError, ValueError):
-                        requested = batch_constants.EDGETTS_MAX_WORKERS
-                    if requested > batch_constants.EDGETTS_MAX_WORKERS:
-                        logger.warning(
-                            f'Service {service_name} concurrency_workers ({requested}) '
-                            f'exceeds max ({batch_constants.EDGETTS_MAX_WORKERS}), capping'
-                        )
-                    concurrency = min(
-                        batch_constants.EDGETTS_MAX_WORKERS,
-                        max(1, requested),
-                    )
-                else:
-                    concurrency = batch_constants.EDGETTS_MAX_WORKERS
+                concurrency = self._resolve_edgetts_concurrency(service_config_map)
             else:
                 concurrency = allocation.get(pool_name, 1)
 

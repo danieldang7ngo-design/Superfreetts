@@ -18,6 +18,8 @@ logger = logging_utils.get_child_logger(__name__)
 # (connect, read) seconds.  A page that cannot start within 5 seconds or send
 # any data for 20 seconds is not useful for an interactive dictionary lookup.
 DEFAULT_TIMEOUT = (5, 20)
+DICTIONARY_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:97.0) Gecko/20100101 Firefox/97.0'
+DOWNLOAD_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
 
 
 def get(url: str, **kwargs) -> requests.Response:

@@ -40,9 +40,7 @@ class SpanishDict(service.ServiceBase):
 
     def get_tts_audio(self, source_text, voice: voice.TtsVoice_v3, options):
 
-        headers = {
-		    'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:97.0) Gecko/20100101 Firefox/97.0'
-        }
+        headers = {'User-Agent': http_utils.DICTIONARY_USER_AGENT}
 
         language = voice.voice_key
 
