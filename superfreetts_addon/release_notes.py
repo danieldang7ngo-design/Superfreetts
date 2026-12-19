@@ -12,6 +12,32 @@ class ReleaseNoteEntry:
 
 RELEASE_NOTES: List[ReleaseNoteEntry] = [
     ReleaseNoteEntry(
+        version="26.12.4",
+        title={
+            "en": "Code reorganized by feature",
+            "vi": "Dọn lại mã nguồn, chia theo tính năng",
+            "ko": "코드를 기능별로 정리했습니다",
+            "ja": "ソースコードを機能ごとに整理しました",
+            "zh-CN": "源代码已按功能重新整理",
+            "zh-TW": "原始碼已依功能重新整理",
+            "sv": "Koden är omorganiserad efter funktion",
+        },
+        bullets={
+            "en": [
+                "The add-on's source code is now grouped into folders by feature (audio, batch, engines, UI and so on), which makes it easier to maintain. Nothing about how the add-on works has changed.",
+                "A new architecture guide for developers explains where to add or remove a feature.",
+                "The test suite was reorganized the same way and duplicate tests were removed; all 1,149 remaining tests pass.",
+                "Updating does not change your settings, presets, or voice preferences.",
+            ],
+            "vi": [
+                "Mã nguồn của add-on giờ được chia vào từng thư mục theo tính năng (âm thanh, batch, engine, giao diện...), dễ bảo trì hơn. Cách add-on hoạt động không thay đổi gì.",
+                "Có thêm tài liệu kiến trúc dành cho người phát triển, chỉ rõ cần thêm hoặc gỡ một tính năng ở đâu.",
+                "Bộ test cũng được chia lại tương tự và bỏ các test trùng; toàn bộ 1.149 test còn lại đều qua.",
+                "Cập nhật không làm thay đổi cấu hình, preset hay tuỳ chọn giọng của bạn.",
+            ],
+        },
+    ),
+    ReleaseNoteEntry(
         version="26.12.3",
         title={
             "en": "Voices Microsoft delisted work again",
