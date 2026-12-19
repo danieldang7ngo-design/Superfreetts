@@ -6,7 +6,6 @@ forever, holding a pool permit, so the pool drained one request at a time and
 the user had to restart Anki.
 """
 
-import inspect
 import io
 import json
 import queue
@@ -323,24 +322,113 @@ def test_engine_busy_is_not_retried(tmp_path, monkeypatch):
     assert pool.requests == 1, "a busy pool must fail fast, not wait twice"
 
 
-LOCAL_ENGINE_MODULES = [
-    ("MMS", service_mms),
-    ("Kokoro", service_kokoro),
-    ("Piper", service_piper),
-    ("Supertonic", service_supertonic),
-]
+def build_kokoro(tmp_path, monkeypatch, process):
+    kokoro = object.__new__(service_kokoro.KokoroTTS)
+    kokoro._get_python_exe = lambda: sys.executable
+    kokoro.get_configuration_value_optional = lambda key, default_value=None: default_value
+    pool = FakePool(process)
+    monkeypatch.setattr(service_kokoro, "_kokoro_pool", pool)
+    voice = type("Voice", (), {"voice_key": "af_heart"})()
+    return kokoro, voice, pool
+
+
+def build_piper(tmp_path, monkeypatch, process):
+    models_dir = tmp_path / "piper_models"
+    models_dir.mkdir(exist_ok=True)
+    (models_dir / "en_US-test.onnx").write_bytes(b"")
+    piper = object.__new__(service_piper.PiperTTS)
+    piper._get_piper_exe = lambda: sys.executable
+    piper._resolve_models_dir = lambda: str(models_dir)
+    piper._resolve_espeak_data_dir = lambda: None
+    piper.get_configuration_value_optional = lambda key, default_value=None: default_value
+    pool = FakePool(process)
+    monkeypatch.setattr(service_piper, "_piper_pool", pool)
+    voice = type("Voice", (), {"voice_key": "en_US-test"})()
+    return piper, voice, pool
+
+
+def build_supertonic(tmp_path, monkeypatch, process):
+    supertonic = object.__new__(service_supertonic.SupertonicTTS)
+    supertonic._get_python_exe = lambda: sys.executable
+    supertonic._get_cache_path = lambda: str(tmp_path)
+    supertonic.get_configuration_value_optional = lambda key, default_value=None: default_value
+    monkeypatch.setattr(service_supertonic, "is_supertonic_ready", lambda cache_path=None: True)
+    pool = FakePool(process)
+    monkeypatch.setattr(service_supertonic, "_supertonic_pool", pool)
+    voice = type("Voice", (), {"voice_key": {"style": "F1", "lang": "en"}})()
+    return supertonic, voice, pool
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("engine,module", LOCAL_ENGINE_MODULES)
-def test_every_local_engine_reads_through_the_deadline_helper(engine, module):
-    """Wiring guard: a raw blocking readline() would reintroduce the hang."""
-    source = inspect.getsource(module)
+def test_kokoro_single_request_fails_within_deadline(tmp_path, monkeypatch, short_deadlines):
+    process = HangingProcess()
+    kokoro, voice, pool = build_kokoro(tmp_path, monkeypatch, process)
 
-    assert "process.stdout.readline()" not in source
-    assert source.count("read_response(process, \"%s\"" % engine) == 2
-    assert "IpcTimeoutError" in source
-    assert "EngineBusyError" in source
+    started = time.monotonic()
+    with pytest.raises(service_kokoro.errors.RequestError):
+        kokoro.get_tts_audio("hello", voice, {})
+    elapsed = time.monotonic() - started
+
+    assert elapsed < 5.0
+    assert process.terminate_calls >= 1, "the hung runner must be killed"
+    assert process.is_healthy is False
+    assert pool.released == 2, "permits must be released on every attempt"
+
+
+@pytest.mark.unit
+def test_piper_single_request_fails_within_deadline(tmp_path, monkeypatch, short_deadlines):
+    process = HangingProcess()
+    piper, voice, pool = build_piper(tmp_path, monkeypatch, process)
+
+    started = time.monotonic()
+    with pytest.raises(service_piper.errors.RequestError):
+        piper.get_tts_audio("hello", voice, {})
+    elapsed = time.monotonic() - started
+
+    assert elapsed < 5.0
+    assert process.terminate_calls >= 1, "the hung runner must be killed"
+    assert process.is_healthy is False
+    assert pool.released == 2, "permits must be released on every attempt"
+
+
+@pytest.mark.unit
+def test_supertonic_single_request_fails_within_deadline(tmp_path, monkeypatch, short_deadlines):
+    process = HangingProcess()
+    supertonic, voice, pool = build_supertonic(tmp_path, monkeypatch, process)
+
+    started = time.monotonic()
+    with pytest.raises(service_supertonic.errors.RequestError):
+        supertonic.get_tts_audio("hello", voice, {})
+    elapsed = time.monotonic() - started
+
+    assert elapsed < 5.0
+    assert process.terminate_calls >= 1, "the hung runner must be killed"
+    assert process.is_healthy is False
+    assert pool.released == 2, "permits must be released on every attempt"
+
+
+@pytest.mark.unit
+def test_local_engine_batch_returns_failed_items_within_deadline(tmp_path, monkeypatch, short_deadlines):
+    """Kokoro, Piper and Supertonic batches must fail within the deadline."""
+    builders = [
+        ("Kokoro", build_kokoro),
+        ("Piper", build_piper),
+        ("Supertonic", build_supertonic),
+    ]
+    for engine, builder in builders:
+        process = HangingProcess()
+        service, voice, pool = builder(tmp_path, monkeypatch, process)
+        texts = ["one", "two", "three"]
+
+        started = time.monotonic()
+        results = service.get_tts_audio_batch(texts, voice, {})
+        elapsed = time.monotonic() - started
+
+        assert results == [None] * len(texts), engine
+        assert elapsed < 5.0, engine
+        assert process.terminate_calls >= 1, engine
+        assert process.is_healthy is False, engine
+        assert pool.released == 2, engine
 
 
 def test_process_pool_reexported_from_service_mms():

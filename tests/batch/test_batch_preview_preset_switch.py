@@ -90,32 +90,43 @@ def make_batch_model(source, text_processing=None):
 class TestBatchPreviewPresetSwitch:
     """Test batch preview cache invalidation on preset switch."""
 
-    def test_invalidate_all_clears_loaded_pages(self):
-        """invalidate_all() should clear loaded_pages and loading_pages."""
+    def test_invalidate_all_clears_multi_page_cache(self):
+        """invalidate_all() should clear the cache for every loaded page and reload page 0."""
         mock_hypertts = make_mock_hypertts()
-        note_ids = [1, 2, 3, 4, 5]
+        # Batch with 250 notes (3 pages of 100)
+        note_ids = list(range(1, 251))
         bs = make_batch_status_with_notes(mock_hypertts, note_ids)
-        
+
         table_model = BatchPreviewTableModel(bs, mock_hypertts)
-        
-        # Simulate loading page 0
+        table_model.page_size = 100
+        table_model.table_view = MagicMock()
+
+        # Load pages 0 and 1 under Preset A, with page 2 still in flight
         table_model.loaded_pages.add(0)
-        table_model.loading_pages.add(1)
-        table_model.loaded_note_ids = [1, 2]
-        
+        table_model.loaded_pages.add(1)
+        table_model.loading_pages.add(2)
+        table_model.loaded_note_ids = list(range(1, 201))  # First 200 notes
+        table_model.is_loading = True
+
         # Verify state before invalidation
+        assert len(table_model.loaded_pages) == 2
         assert 0 in table_model.loaded_pages
-        assert 1 in table_model.loading_pages
-        
-        # Call invalidate_all (table_view is None, so it falls back to load_page(0))
-        with patch.object(table_model, 'load_page'):
+        assert 1 in table_model.loaded_pages
+        assert 2 in table_model.loading_pages
+
+        # Invalidate for Preset B
+        with patch.object(table_model, 'load_page') as mock_load_page:
             table_model.invalidate_all()
-        
+
         # Verify all caches cleared
         assert len(table_model.loaded_pages) == 0
         assert len(table_model.loading_pages) == 0
         assert table_model.loaded_note_ids == []
         assert table_model.is_loading is False
+
+        # Only page 0 is requested immediately; later pages are chained from
+        # _on_page_processed.
+        mock_load_page.assert_called_once_with(0)
 
     def test_invalidate_all_increments_generation(self):
         """invalidate_all() should increment generation counter."""
@@ -292,42 +303,6 @@ class TestBatchPreviewPresetSwitch:
             # Verify invalidate_all was called
             mock_invalidate.assert_called_once()
 
-    def test_multi_page_invalidation(self):
-        """Invalidation should handle multi-page batches correctly.
-        
-        Steps:
-        1. Batch with >100 notes, load pages 0 and 1 under Preset A
-        2. Mark both as loaded
-        3. Switch to Preset B via invalidate_all
-        4. Verify both pages cleared and will be re-requested
-        """
-        mock_hypertts = make_mock_hypertts()
-        # Create batch with 250 notes (3 pages of 100)
-        note_ids = list(range(1, 251))
-        bs = make_batch_status_with_notes(mock_hypertts, note_ids)
-        
-        table_model = BatchPreviewTableModel(bs, mock_hypertts)
-        table_model.page_size = 100
-        
-        # Load pages 0 and 1 under Preset A
-        table_model.loaded_pages.add(0)
-        table_model.loaded_pages.add(1)
-        table_model.loaded_note_ids = list(range(1, 201))  # First 200 notes
-        
-        # Verify state before invalidation
-        assert len(table_model.loaded_pages) == 2
-        
-        # Invalidate for Preset B
-        with patch.object(table_model, 'load_page') as mock_load_page:
-            table_model.invalidate_all()
-        
-        # Verify all pages cleared
-        assert len(table_model.loaded_pages) == 0
-        assert table_model.loaded_note_ids == []
-        
-        # Verify load_page was called to re-request visible pages
-        mock_load_page.assert_called()
-
     def test_table_view_none_fallback(self):
         """invalidate_all() should fall back to load_page(0) when table_view is None."""
         mock_hypertts = make_mock_hypertts()
@@ -341,21 +316,6 @@ class TestBatchPreviewPresetSwitch:
             table_model.invalidate_all()
         
         # Should fall back to load_page(0)
-        mock_load_page.assert_called_with(0)
-
-    def test_invalidate_all_loads_all_pages(self):
-        """invalidate_all() should load all pages, not just visible ones."""
-        mock_hypertts = make_mock_hypertts()
-        note_ids = list(range(1, 251))
-        bs = make_batch_status_with_notes(mock_hypertts, note_ids)
-        
-        table_model = BatchPreviewTableModel(bs, mock_hypertts)
-        table_model.table_view = MagicMock()
-        
-        with patch.object(table_model, 'load_page') as mock_load_page:
-            table_model.invalidate_all()
-        
-        # Should call load_page for page 0 (first pending page, others chained from _on_page_processed)
         mock_load_page.assert_called_once_with(0)
 
 

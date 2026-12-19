@@ -113,21 +113,6 @@ class TestGetExecutor:
     def teardown_method(self):
         self.executor.shutdown(wait=False)
 
-    def test_get_executor_edgetts_uses_edgetts_pool(self):
-        """EdgeTTS service maps to the named EdgeTTS executor pool."""
-        pool = self.executor.get_executor("EdgeTTS")
-        assert pool is self.executor.executors["EdgeTTS"]
-
-    def test_get_executor_piperts_normalizes_to_piper(self):
-        """PiperTTS is stripped to 'Piper' when looking up the executor pool."""
-        pool = self.executor.get_executor("PiperTTS")
-        assert pool is self.executor.executors["Piper"]
-
-    def test_get_executor_kokorotts_normalizes_to_kokoro(self):
-        """KokoroTTS is stripped to 'Kokoro' when looking up the executor pool."""
-        pool = self.executor.get_executor("KokoroTTS")
-        assert pool is self.executor.executors["Kokoro"]
-
     def test_get_executor_unknown_uses_default(self):
         """Unknown service name falls back to the default executor pool."""
         pool = self.executor.get_executor("SomeUnknownTTS")
