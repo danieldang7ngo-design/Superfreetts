@@ -20,14 +20,14 @@ import random
 import time
 from typing import Any, List, Optional, Tuple
 
-from . import constants
-from . import config_models
-from . import errors
-from . import voice as voice_module
-from . import text_utils
-from . import context
-from . import logging_utils
-from . import performance_tracker
+from .. import constants
+from ..config import config_models
+from .. import errors
+from .. import voice as voice_module
+from .. import text_utils
+from .. import context
+from .. import logging_utils
+from .. import performance_tracker
 from . import note_audio_updater
 
 logger = logging_utils.get_child_logger(__name__)

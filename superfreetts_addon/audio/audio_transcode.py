@@ -15,8 +15,8 @@ import os
 import tempfile
 
 from . import audio_file_store
-from . import logging_utils
-from . import options
+from .. import logging_utils
+from .. import options
 
 logger = logging_utils.get_child_logger(__name__)
 
@@ -53,7 +53,7 @@ def preferred_output_format() -> str:
     try:
         import aqt
 
-        from . import constants as addon_constants
+        from .. import constants as addon_constants
 
         get_config = getattr(getattr(aqt, "mw", None), "addonManager", None)
         if get_config is None:

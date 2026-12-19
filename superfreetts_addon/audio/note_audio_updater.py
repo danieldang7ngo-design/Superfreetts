@@ -1,10 +1,10 @@
 import re
 from typing import List, Any
 
-from . import errors
-from . import text_utils
-from . import constants
-from . import logging_utils
+from .. import errors
+from .. import text_utils
+from .. import constants
+from .. import logging_utils
 
 logger = logging_utils.get_child_logger(__name__)
 

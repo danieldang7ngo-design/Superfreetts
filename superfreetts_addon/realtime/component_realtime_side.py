@@ -4,7 +4,7 @@ from .. import component_common
 from . import component_realtime_source
 from .. import component_voiceselection
 from .. import component_text_processing
-from .. import config_models
+from ..config import config_models
 from .. import constants
 from .. import errors
 from .. import gui_utils

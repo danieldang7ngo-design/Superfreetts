@@ -12,7 +12,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from superfreetts_addon import audio_file_store, config_models, superfreetts, voice
+from superfreetts_addon.audio import audio_file_store
+from superfreetts_addon.config import config_models
+from superfreetts_addon import superfreetts, voice
 
 
 def make_stts(tmp_path, retention_days=30, cache_enabled=True):

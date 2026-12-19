@@ -4,7 +4,7 @@ import html
 
 from . import constants
 from . import errors
-from . import config_models
+from .config import config_models
 
 from . import logging_utils
 logger = logging_utils.get_child_logger(__name__)

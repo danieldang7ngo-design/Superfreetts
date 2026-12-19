@@ -17,7 +17,7 @@ from .. import languages
 from .. import logging_utils
 from .. import batch_constants
 from .. import edgetts_metrics
-from .. import edgetts_pacer
+from ..audio import edgetts_pacer
 
 logger = logging_utils.get_child_logger(__name__)
 

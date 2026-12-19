@@ -3,7 +3,7 @@ import aqt.qt
 
 from .. import component_common
 from . import component_realtime_side
-from .. import config_models
+from ..config import config_models
 from .. import constants
 from .. import gui_utils
 from .. import logging_utils

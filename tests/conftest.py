@@ -38,7 +38,7 @@ class MockAnkiUtils:
         pass
         
     def get_preferences(self):
-        from superfreetts_addon import config_models
+        from superfreetts_addon.config import config_models
         return config_models.Preferences()
     
     def get_media_folder(self):
@@ -146,7 +146,7 @@ def sample_config_dict():
 @pytest.fixture
 def text_processing_config():
     """Returns a TextProcessing instance with defaults"""
-    from superfreetts_addon import config_models
+    from superfreetts_addon.config import config_models
     tp = config_models.TextProcessing()
     tp.enabled = True
     tp.html_to_text_line = True

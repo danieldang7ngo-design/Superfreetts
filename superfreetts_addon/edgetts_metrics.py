@@ -440,7 +440,7 @@ def _compose(batch_like, counters):
 def _pacer_snapshot():
     """Pacer state, or {} - instrumentation must never raise."""
     try:
-        from . import edgetts_pacer
+        from .audio import edgetts_pacer
         return edgetts_pacer.pacer.snapshot()
     except Exception as exc:
         logger.debug('EdgeTTS metrics: pacer snapshot failed: %s', exc)

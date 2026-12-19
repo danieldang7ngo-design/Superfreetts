@@ -15,7 +15,7 @@ from superfreetts_addon import constants
 from superfreetts_addon import languages
 from superfreetts_addon import voice
 from superfreetts_addon import batch_constants
-from superfreetts_addon import config_models
+from superfreetts_addon.config import config_models
 VI_TEXTS = [
     "Xin chào", "Cảm ơn bạn", "Tôi là sinh viên", "Hôm nay trời đẹp",
     "Bạn có khỏe không", "Tôi đi học", "Cô ấy đang đọc sách", "Chúng tôi đi chơi",

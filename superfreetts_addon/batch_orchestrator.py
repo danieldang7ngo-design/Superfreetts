@@ -16,10 +16,10 @@ import threading
 from typing import List, Dict, Tuple, Any, Optional
 
 from . import constants
-from . import config_models
+from .config import config_models
 from . import errors
 from . import context
-from . import audio_file_store
+from .audio import audio_file_store
 from . import batch_progress_ui
 from . import system_utils
 from . import logging_utils
@@ -30,7 +30,7 @@ from . import batch_constants
 from . import engine_registry
 from . import text_utils
 from . import edgetts_metrics
-from . import edgetts_pacer
+from .audio import edgetts_pacer
 
 logger = logging_utils.get_child_logger(__name__)
 

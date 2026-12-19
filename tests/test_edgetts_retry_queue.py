@@ -21,7 +21,7 @@ import aiohttp
 import pytest
 
 from superfreetts_addon import edgetts_metrics
-from superfreetts_addon import edgetts_pacer
+from superfreetts_addon.audio import edgetts_pacer
 from superfreetts_addon.services import service_edgetts
 
 _REAL_PREFLIGHT = service_edgetts._is_edge_connectivity_available

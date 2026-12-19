@@ -1,5 +1,5 @@
 from .. import constants
-from .. import config_models
+from ..config import config_models
 from .. import logging_utils
 from .. import errors
 from .. import i18n

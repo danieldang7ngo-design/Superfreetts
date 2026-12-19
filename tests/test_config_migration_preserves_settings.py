@@ -14,7 +14,8 @@ from . import mock_anki
 
 mock_anki.mock_all()
 
-from superfreetts_addon import config_models, config_store, constants
+from superfreetts_addon.config import config_models, config_store
+from superfreetts_addon import constants
 
 
 def _preset(name="Preset One"):

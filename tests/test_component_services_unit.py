@@ -13,7 +13,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from superfreetts_addon import component_services, constants, i18n
-from superfreetts_addon.config_models import Configuration
+from superfreetts_addon.config.config_models import Configuration
 
 
 class FakeService:

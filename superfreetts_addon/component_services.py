@@ -2,7 +2,7 @@ import os
 import aqt.qt
 
 from . import component_common
-from . import config_models
+from .config import config_models
 from . import constants
 from .stats import Event
 from . import gui_utils

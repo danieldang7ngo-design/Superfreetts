@@ -22,13 +22,13 @@ import os
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from . import constants
+from .. import constants
 from . import config_models
-from . import errors
-from . import voice as voice_module
-from . import logging_utils
-from . import i18n
-from . import gui_utils
+from .. import errors
+from .. import voice as voice_module
+from .. import logging_utils
+from .. import i18n
+from .. import gui_utils
 
 logger = logging_utils.get_child_logger(__name__)
 

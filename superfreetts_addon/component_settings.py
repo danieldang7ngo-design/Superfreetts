@@ -14,7 +14,7 @@ from . import component_donation
 from . import component_preferences
 from . import component_services
 from . import component_usage
-from . import config_models
+from .config import config_models
 from . import gui_utils
 from . import i18n
 from . import logging_utils

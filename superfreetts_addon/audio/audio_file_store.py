@@ -8,9 +8,9 @@ import threading
 from collections import OrderedDict
 from typing import Any, Dict, Optional
 
-from . import logging_utils
-from . import options
-from . import voice as voice_module
+from .. import logging_utils
+from .. import options
+from .. import voice as voice_module
 
 logger = logging_utils.get_child_logger(__name__)
 

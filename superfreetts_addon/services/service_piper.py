@@ -7,7 +7,7 @@ from .. import service
 from .. import errors
 from .. import constants
 from .. import languages
-from .. import audio_transcode
+from ..audio import audio_transcode
 from .. import logging_utils
 
 logger = logging_utils.get_child_logger(__name__)

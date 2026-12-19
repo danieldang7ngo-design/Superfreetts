@@ -8,7 +8,7 @@ from datetime import timedelta, datetime
 
 from . import constants
 from . import component_common
-from . import config_models
+from .config import config_models
 from . import batch_status
 from . import batch_progress_ui
 from . import component_failure_report

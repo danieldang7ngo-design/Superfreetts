@@ -7,7 +7,7 @@ from typing import List, Optional
 from .. import constants
 from .. import errors
 from .. import languages
-from .. import audio_transcode
+from ..audio import audio_transcode
 from .. import logging_utils
 from .. import service
 from .. import voice as voice_module

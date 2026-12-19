@@ -26,7 +26,7 @@ from superfreetts_addon import component_source
 from superfreetts_addon import component_target
 from superfreetts_addon import component_text_processing
 from superfreetts_addon import component_voiceselection
-from superfreetts_addon import config_models
+from superfreetts_addon.config import config_models
 from superfreetts_addon import constants
 from superfreetts_addon import i18n
 from superfreetts_addon import version

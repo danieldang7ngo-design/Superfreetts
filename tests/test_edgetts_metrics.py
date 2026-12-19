@@ -13,7 +13,7 @@ import threading
 import pytest
 
 from superfreetts_addon import edgetts_metrics
-from superfreetts_addon import edgetts_pacer
+from superfreetts_addon.audio import edgetts_pacer
 
 
 @pytest.fixture(autouse=True)

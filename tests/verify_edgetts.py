@@ -122,7 +122,7 @@ def check_audio_generation():
 
 def check_sequence_selection():
     try:
-        from superfreetts_addon import config_models
+        from superfreetts_addon.config import config_models
         from superfreetts_addon import constants
         from superfreetts_addon import voice
         from superfreetts_addon.superfreetts import SuperFreeTTS

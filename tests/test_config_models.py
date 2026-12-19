@@ -11,10 +11,10 @@ import os
 addon_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, addon_dir)
 
-from superfreetts_addon import config_models
+from superfreetts_addon.config import config_models
 from superfreetts_addon import constants
 from superfreetts_addon import errors
-from superfreetts_addon import config_store
+from superfreetts_addon.config import config_store
 from superfreetts_addon import voice as voice_module
 from tests.conftest import MockAnkiUtils
 

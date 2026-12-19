@@ -23,7 +23,7 @@ import aqt
 import aqt.addcards
 
 from .. import constants
-from .. import config_models
+from ..config import config_models
 from .. import errors
 from .. import context
 from . import preset_rules_status

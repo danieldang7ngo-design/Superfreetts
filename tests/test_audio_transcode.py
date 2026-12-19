@@ -13,7 +13,8 @@ from tests import mock_anki
 
 mock_anki.mock_all()
 
-from superfreetts_addon import audio_transcode, options
+from superfreetts_addon.audio import audio_transcode
+from superfreetts_addon import options
 
 
 WAV_BYTES = b"RIFF" + (36).to_bytes(4, "little") + b"WAVEfmt " + b"\x00" * 64

@@ -10,7 +10,7 @@ from . import component_voiceselection
 from . import component_text_processing
 from . import component_batch_preview
 from . import component_label_preview
-from . import config_models
+from .config import config_models
 from . import constants
 # from . import constants_events removed
 from .stats import Event, EventMode

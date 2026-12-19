@@ -4,7 +4,7 @@ from typing import Any, List, Optional
 
 from . import batch_status
 from . import component_failure_report
-from . import config_models
+from .config import config_models
 from . import constants
 from . import errors
 from . import gui_utils

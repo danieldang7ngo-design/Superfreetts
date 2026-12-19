@@ -2,7 +2,7 @@
 
 import pytest
 
-from superfreetts_addon.edgetts_pacer import (
+from superfreetts_addon.audio.edgetts_pacer import (
     MAX_RATE,
     MIN_RATE,
     RequestPacer,
@@ -145,7 +145,8 @@ def test_batch_end_resets_the_pacer_after_the_record_is_composed(monkeypatch):
     """The run record needs the batch's pacing numbers; the next call must not."""
     from types import SimpleNamespace
 
-    from superfreetts_addon import batch_orchestrator, edgetts_metrics, edgetts_pacer
+    from superfreetts_addon import batch_orchestrator, edgetts_metrics
+    from superfreetts_addon.audio import edgetts_pacer
 
     hypertts = SimpleNamespace(
         anki_utils=SimpleNamespace(get_note_by_id=lambda note_id: None),

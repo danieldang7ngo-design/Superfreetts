@@ -19,19 +19,19 @@ from . import constants
 from . import options
 from . import voice as voice_module
 from . import errors
-from . import config_models
+from .config import config_models
 from . import batch_executor
 from . import logging_utils
 from . import gui
 from . import gui_utils
 from . import i18n
-from . import audio_file_store
-from . import note_audio_updater
+from .audio import audio_file_store
+from .audio import note_audio_updater
 from . import source_text_resolver
-from . import config_store as config_store_module
+from .config import config_store as config_store_module
 from .realtime import realtime_manager as realtime_manager_module
 from . import batch_orchestrator as batch_orchestrator_module
-from . import audio_generator as audio_generator_module
+from .audio import audio_generator as audio_generator_module
 from .editor import editor_manager as editor_manager_module
 from . import usage_tracker
 logger = logging_utils.get_child_logger(__name__)

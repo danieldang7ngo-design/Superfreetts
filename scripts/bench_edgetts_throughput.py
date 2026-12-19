@@ -60,15 +60,15 @@ import edge_tts  # noqa: E402  (vendored package; path must come first)
 
 
 def _load_pacer_module():
-    """Load ``superfreetts_addon/edgetts_pacer.py`` by path.
+    """Load ``superfreetts_addon/audio/edgetts_pacer.py`` by path.
 
-    ``from superfreetts_addon.edgetts_pacer import ...`` fails outside Anki:
+    ``from superfreetts_addon.audio.edgetts_pacer import ...`` fails outside Anki:
     ``superfreetts_addon/__init__.py`` imports ``anki``/``aqt`` when it is
     not running under pytest.  The pacer is stdlib-only so it loads alone.
     """
     spec = importlib.util.spec_from_file_location(
         "edgetts_pacer",
-        os.path.join(REPO_ROOT, "superfreetts_addon", "edgetts_pacer.py"),
+        os.path.join(REPO_ROOT, "superfreetts_addon", "audio", "edgetts_pacer.py"),
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

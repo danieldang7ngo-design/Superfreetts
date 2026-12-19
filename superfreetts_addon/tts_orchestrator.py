@@ -6,7 +6,7 @@ from . import constants
 from . import batch_constants
 from . import system_utils
 from . import batch_executor
-from . import config_models
+from .config import config_models
 from . import logging_utils
 from . import engine_registry
 

@@ -1,6 +1,6 @@
 import json
 
-from . import config_models
+from .config import config_models
 from . import constants
 from . import errors
 from . import i18n

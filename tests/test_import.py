@@ -5,14 +5,14 @@ def test_imports(anki_mock):
     """Smoke test to verify all major modules can be imported without error under mock Anki"""
     from superfreetts_addon.services import service_edgetts
     from superfreetts_addon import superfreetts
-    from superfreetts_addon import config_models
+    from superfreetts_addon.config import config_models
     from superfreetts_addon import text_utils
-    from superfreetts_addon import audio_file_store
+    from superfreetts_addon.audio import audio_file_store
     from superfreetts_addon import source_text_resolver
     from superfreetts_addon import servicemanager
     from superfreetts_addon import batch_executor
     from superfreetts_addon import batch_status
-    from superfreetts_addon import audio_transcode
+    from superfreetts_addon.audio import audio_transcode
     
     assert service_edgetts is not None
     assert superfreetts is not None

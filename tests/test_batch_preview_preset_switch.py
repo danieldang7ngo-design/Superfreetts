@@ -14,7 +14,8 @@ from . import mock_anki
 mock_anki.mock_all()
 
 from superfreetts_addon.component_batch_preview import BatchPreviewTableModel, BatchPreview
-from superfreetts_addon import batch_status, config_models, constants
+from superfreetts_addon import batch_status, constants
+from superfreetts_addon.config import config_models
 
 
 # ─────────────────────────────────────────────────────────────

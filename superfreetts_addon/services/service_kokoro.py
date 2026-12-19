@@ -8,7 +8,7 @@ from .. import voice
 from .. import service
 from .. import errors
 from .. import constants
-from .. import audio_transcode
+from ..audio import audio_transcode
 from .. import languages
 from .. import logging_utils
 

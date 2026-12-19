@@ -4,7 +4,7 @@ import copy
 from . import constants
 from . import options
 from . import component_common
-from . import config_models
+from .config import config_models
 from . import gui_utils
 from . import errors
 from . import voice as voice_module

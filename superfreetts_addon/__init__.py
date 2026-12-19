@@ -63,7 +63,7 @@ else:
     # - default help screens to off
 
     # get or create user_uuid
-    from . import config_models
+    from .config import config_models
     from . import constants
     from . import backup_guard
 

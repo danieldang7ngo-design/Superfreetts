@@ -3,7 +3,7 @@ import html
 
 from . import constants
 from . import component_common
-from . import config_models
+from .config import config_models
 from . import text_utils
 from . import logging_utils
 from . import i18n

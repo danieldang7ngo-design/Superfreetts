@@ -14,7 +14,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from superfreetts_addon import anki_utils, config_models, constants, i18n
+from superfreetts_addon import anki_utils, constants, i18n
+from superfreetts_addon.config import config_models
 
 
 @pytest.fixture

@@ -5,7 +5,7 @@ import typing
 
 from .. import service, voice, errors
 from .. import constants
-from .. import audio_transcode
+from ..audio import audio_transcode
 from .. import languages
 from ..mms_engine_manager import MmsEngineManager
 # from .. import system_utils # lazy loaded

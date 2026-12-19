@@ -1,7 +1,7 @@
 import aqt.qt
 
 from . import component_common
-from . import config_models
+from .config import config_models
 from . import constants
 from . import logging_utils
 logger = logging_utils.get_child_logger(__name__)

@@ -10,7 +10,7 @@ import aqt.qt
 from typing import List
 from . import constants
 # from . import constants_events removed
-from . import config_models
+from .config import config_models
 from . import errors
 from . import i18n
 from . import stats

@@ -1,5 +1,6 @@
 import pytest
-from superfreetts_addon import text_utils, config_models, constants
+from superfreetts_addon import text_utils, constants
+from superfreetts_addon.config import config_models
 
 @pytest.mark.unit
 def test_strip_html_tags():
