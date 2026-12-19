@@ -1,7 +1,7 @@
 import aqt.qt
 
 from .. import component_common
-from .. import component_batch
+from ..batch import component_batch
 from ..config import config_models
 from .. import constants
 from .. import errors

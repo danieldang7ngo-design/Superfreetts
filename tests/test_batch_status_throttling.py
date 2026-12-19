@@ -1,4 +1,4 @@
-from superfreetts_addon import batch_status
+from superfreetts_addon.batch import batch_status
 
 
 class DummyAnkiUtils:

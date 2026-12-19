@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from superfreetts_addon import system_utils
-from superfreetts_addon import tts_orchestrator
+from superfreetts_addon.batch import tts_orchestrator
 
 
 @pytest.mark.unit

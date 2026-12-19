@@ -13,7 +13,7 @@ from . import mock_anki
 
 mock_anki.mock_all()
 
-from superfreetts_addon import batch_orchestrator
+from superfreetts_addon.batch import batch_orchestrator
 
 
 class _Ctx:

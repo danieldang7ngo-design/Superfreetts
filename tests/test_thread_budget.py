@@ -16,7 +16,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from superfreetts_addon import batch_constants, system_utils, tts_orchestrator
+from superfreetts_addon import batch_constants, system_utils
+from superfreetts_addon.batch import tts_orchestrator
 
 
 @pytest.mark.unit

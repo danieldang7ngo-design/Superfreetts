@@ -2,7 +2,7 @@ import aqt.qt
 
 from typing import Any, List
 
-from . import batch_status
+from .batch import batch_status
 from . import constants
 from . import gui_utils
 from . import i18n

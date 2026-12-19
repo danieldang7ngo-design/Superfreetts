@@ -22,7 +22,7 @@ sys.path.insert(0, addon_dir)
 sys.path.insert(0, os.path.join(addon_dir, 'external'))
 
 from superfreetts_addon import system_utils
-from superfreetts_addon import tts_orchestrator
+from superfreetts_addon.batch import tts_orchestrator
 from superfreetts_addon import batch_executor
 
 

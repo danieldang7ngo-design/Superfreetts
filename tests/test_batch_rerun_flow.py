@@ -1,6 +1,6 @@
 import pytest
 
-from superfreetts_addon import component_batch, component_batch_preview
+from superfreetts_addon.batch import component_batch, component_batch_preview
 
 
 @pytest.mark.unit

@@ -13,8 +13,8 @@ addon_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, addon_dir)
 sys.path.insert(0, os.path.join(addon_dir, "external"))
 
-from superfreetts_addon import batch_progress_ui
-from superfreetts_addon import component_batch_preview
+from superfreetts_addon.batch import batch_progress_ui
+from superfreetts_addon.batch import component_batch_preview
 
 
 def make_bare_widget(lang="en"):

@@ -7,7 +7,7 @@ import aqt.qt
 from typing import Optional, Callable
 from datetime import datetime, timedelta
 
-from . import i18n
+from .. import i18n
 
 
 class BatchProgressPhase:

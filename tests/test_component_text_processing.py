@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from superfreetts_addon import component_text_processing
+from superfreetts_addon.batch import component_text_processing
 from superfreetts_addon.config import config_models
 from superfreetts_addon import constants
 from superfreetts_addon import i18n

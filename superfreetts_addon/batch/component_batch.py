@@ -3,22 +3,22 @@ import copy
 
 
 
-from . import component_common
+from .. import component_common
 from . import component_source
 from . import component_target
-from . import component_voiceselection
+from .. import component_voiceselection
 from . import component_text_processing
 from . import component_batch_preview
-from . import component_label_preview
-from .config import config_models
-from . import constants
+from .. import component_label_preview
+from ..config import config_models
+from .. import constants
 # from . import constants_events removed
-from .stats import Event, EventMode
-from . import stats
-from . import errors
-from . import gui_utils
-from . import logging_utils
-from . import i18n
+from ..stats import Event, EventMode
+from .. import stats
+from .. import errors
+from .. import gui_utils
+from .. import logging_utils
+from .. import i18n
 logger = logging_utils.get_child_logger(__name__)
 
 sc = stats.StatsContext(stats.EventContext.generate)

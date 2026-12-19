@@ -162,7 +162,7 @@ def test_batch_executor_selects_supertonic_pool():
 
 
 def test_engine_config_scales_supertonic_without_touching_edge_cap():
-    from superfreetts_addon.tts_orchestrator import TTSOrchestrator
+    from superfreetts_addon.batch.tts_orchestrator import TTSOrchestrator
     mock_stts = __import__("unittest.mock", fromlist=["MagicMock"]).MagicMock()
     instance = TTSOrchestrator(mock_stts)
     with patch("superfreetts_addon.system_utils.get_max_workers", return_value=4):
@@ -178,7 +178,7 @@ def test_engine_config_scales_supertonic_without_touching_edge_cap():
 
 
 def test_supertonic_engine_config_respects_concurrency_settings():
-    from superfreetts_addon.tts_orchestrator import TTSOrchestrator
+    from superfreetts_addon.batch.tts_orchestrator import TTSOrchestrator
     from unittest.mock import MagicMock, patch
 
     mock_stts = MagicMock()
@@ -196,7 +196,7 @@ def test_supertonic_engine_config_respects_concurrency_settings():
 
 
 def test_supertonic_engine_config_is_capped_by_max_workers():
-    from superfreetts_addon.tts_orchestrator import TTSOrchestrator
+    from superfreetts_addon.batch.tts_orchestrator import TTSOrchestrator
     from unittest.mock import MagicMock, patch
 
     mock_stts = MagicMock()

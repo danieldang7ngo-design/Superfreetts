@@ -15,9 +15,9 @@ from . import mock_anki
 mock_anki.mock_all()
 
 from superfreetts_addon.batch_executor import BatchCheckpoint, CheckpointManager
-from superfreetts_addon.batch_orchestrator import preview_checkpoint_key
-from superfreetts_addon.component_batch_preview import BatchPreview
-import superfreetts_addon.component_batch_preview as preview_module
+from superfreetts_addon.batch.batch_orchestrator import preview_checkpoint_key
+from superfreetts_addon.batch.component_batch_preview import BatchPreview
+import superfreetts_addon.batch.component_batch_preview as preview_module
 
 
 def patch_query_op():

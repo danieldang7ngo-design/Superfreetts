@@ -2,13 +2,13 @@ import os
 import threading
 from typing import Dict, Set
 
-from . import constants
-from . import batch_constants
-from . import system_utils
-from . import batch_executor
-from .config import config_models
-from . import logging_utils
-from .engines import engine_registry
+from .. import constants
+from .. import batch_constants
+from .. import system_utils
+from .. import batch_executor
+from ..config import config_models
+from .. import logging_utils
+from ..engines import engine_registry
 
 logger = logging_utils.get_child_logger(__name__)
 
@@ -505,16 +505,16 @@ class TTSOrchestrator:
     def auto_scale_pool(self, pool_name: str, concurrency: int) -> None:
         try:
             if pool_name == 'Piper':
-                from .services import service_piper
+                from ..services import service_piper
                 service_piper._piper_pool.update_max_processes(concurrency)
             elif pool_name == 'Kokoro':
-                from .services import service_kokoro
+                from ..services import service_kokoro
                 service_kokoro._kokoro_pool.update_max_processes(concurrency)
             elif pool_name == 'MMS':
-                from .services import service_mms
+                from ..services import service_mms
                 service_mms._sherpa_pool.update_max_processes(concurrency)
             elif pool_name == 'Supertonic':
-                from .services import service_supertonic
+                from ..services import service_supertonic
                 service_supertonic._supertonic_pool.update_max_processes(concurrency)
         except Exception as pool_err:
             logger.warning(f"Failed to auto-scale pool for {pool_name}: {pool_err}")

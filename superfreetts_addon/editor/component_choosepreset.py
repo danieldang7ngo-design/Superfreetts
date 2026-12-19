@@ -5,7 +5,7 @@ from typing import List, Optional
 from .. import component_common
 from ..config import config_models
 from .. import constants
-from .. import component_batch
+from ..batch import component_batch
 from .. import gui_utils
 
 

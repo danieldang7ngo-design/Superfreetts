@@ -145,7 +145,8 @@ def test_batch_end_resets_the_pacer_after_the_record_is_composed(monkeypatch):
     """The run record needs the batch's pacing numbers; the next call must not."""
     from types import SimpleNamespace
 
-    from superfreetts_addon import batch_orchestrator, edgetts_metrics
+    from superfreetts_addon.batch import batch_orchestrator
+    from superfreetts_addon import edgetts_metrics
     from superfreetts_addon.audio import edgetts_pacer
 
     hypertts = SimpleNamespace(

@@ -15,22 +15,22 @@ import hashlib
 import threading
 from typing import List, Dict, Tuple, Any, Optional
 
-from . import constants
-from .config import config_models
-from . import errors
-from . import context
-from .audio import audio_file_store
+from .. import constants
+from ..config import config_models
+from .. import errors
+from .. import context
+from ..audio import audio_file_store
 from . import batch_progress_ui
-from . import system_utils
-from . import logging_utils
-from . import i18n
+from .. import system_utils
+from .. import logging_utils
+from .. import i18n
 from . import source_text_resolver
-from . import batch_executor
-from . import batch_constants
-from .engines import engine_registry
-from . import text_utils
-from . import edgetts_metrics
-from .audio import edgetts_pacer
+from .. import batch_executor
+from .. import batch_constants
+from ..engines import engine_registry
+from .. import text_utils
+from .. import edgetts_metrics
+from ..audio import edgetts_pacer
 
 logger = logging_utils.get_child_logger(__name__)
 

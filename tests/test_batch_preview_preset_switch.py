@@ -13,8 +13,9 @@ from unittest.mock import MagicMock, patch
 from . import mock_anki
 mock_anki.mock_all()
 
-from superfreetts_addon.component_batch_preview import BatchPreviewTableModel, BatchPreview
-from superfreetts_addon import batch_status, constants
+from superfreetts_addon.batch.component_batch_preview import BatchPreviewTableModel, BatchPreview
+from superfreetts_addon.batch import batch_status
+from superfreetts_addon import constants
 from superfreetts_addon.config import config_models
 
 

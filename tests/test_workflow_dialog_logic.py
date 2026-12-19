@@ -14,7 +14,7 @@ addon_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, addon_dir)
 sys.path.insert(0, os.path.join(addon_dir, "external"))
 
-from superfreetts_addon import component_workflow as cw
+from superfreetts_addon.batch import component_workflow as cw
 from superfreetts_addon.config import config_models
 from superfreetts_addon import errors
 

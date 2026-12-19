@@ -3,13 +3,13 @@ import aqt.qt
 from typing import Any, List, Optional
 
 from . import batch_status
-from . import component_failure_report
-from .config import config_models
-from . import constants
-from . import errors
-from . import gui_utils
-from . import i18n
-from . import logging_utils
+from .. import component_failure_report
+from ..config import config_models
+from .. import constants
+from .. import errors
+from .. import gui_utils
+from .. import i18n
+from .. import logging_utils
 
 logger = logging_utils.get_child_logger(__name__)
 

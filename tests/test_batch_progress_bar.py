@@ -23,7 +23,7 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_ROOT)
 sys.path.insert(0, os.path.join(REPO_ROOT, "external"))
 
-from superfreetts_addon import batch_progress_ui
+from superfreetts_addon.batch import batch_progress_ui
 
 
 def make_bare_widget(lang="en"):

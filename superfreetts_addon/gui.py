@@ -11,8 +11,8 @@ import anki.hooks  # noqa: F401 - kept for Anki hook registration side effects
 # addon imports
 from . import constants
 # from . import constants_events removed
-from . import component_batch
-from . import component_workflow
+from .batch import component_batch
+from .batch import component_workflow
 from .realtime import component_realtime
 from .editor import component_presetmappingrules
 from .engines import component_services

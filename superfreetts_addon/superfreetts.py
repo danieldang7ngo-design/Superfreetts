@@ -27,10 +27,10 @@ from . import gui_utils
 from . import i18n
 from .audio import audio_file_store
 from .audio import note_audio_updater
-from . import source_text_resolver
+from .batch import source_text_resolver
 from .config import config_store as config_store_module
 from .realtime import realtime_manager as realtime_manager_module
-from . import batch_orchestrator as batch_orchestrator_module
+from .batch import batch_orchestrator as batch_orchestrator_module
 from .audio import audio_generator as audio_generator_module
 from .editor import editor_manager as editor_manager_module
 from . import usage_tracker
@@ -72,7 +72,7 @@ class SuperFreeTTS():
         self._cleanup_lock = threading.Lock()
         self._cleanup_thread = None
 
-        from .tts_orchestrator import TTSOrchestrator
+        from .batch.tts_orchestrator import TTSOrchestrator
 
         self.config_store = config_store_module.ConfigStore(anki_utils, service_manager)
         self.config = self.config_store.config
