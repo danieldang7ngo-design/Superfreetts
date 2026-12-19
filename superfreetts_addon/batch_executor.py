@@ -32,6 +32,7 @@ from collections import OrderedDict
 from . import batch_constants
 from . import logging_utils
 from . import resource_manager
+from . import engine_registry
 
 logger = logging_utils.get_child_logger(__name__)
 
@@ -572,14 +573,7 @@ class MultiEngineExecutor:
     
     def get_executor(self, service_name: str) -> concurrent.futures.ThreadPoolExecutor:
         """Get executor for given service/engine."""
-        service_pool_map = {
-            'EdgeTTS': 'EdgeTTS',
-            'SupertonicTTS': 'Supertonic',
-            'PiperTTS': 'Piper',
-            'KokoroTTS': 'Kokoro',
-            'MmsTTS': 'MMS',
-        }
-        normalized = service_pool_map.get(service_name, service_name)
+        normalized = engine_registry.SERVICE_POOL_MAP.get(service_name, service_name)
         if normalized != service_name:
             logger.info(f"[BATCH] Normalized service name: {service_name} → {normalized}")
 

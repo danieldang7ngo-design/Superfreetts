@@ -8,6 +8,7 @@ from . import system_utils
 from . import batch_executor
 from . import config_models
 from . import logging_utils
+from . import engine_registry
 
 logger = logging_utils.get_child_logger(__name__)
 
@@ -28,12 +29,7 @@ logger = logging_utils.get_child_logger(__name__)
 #     existing estimates closely enough to keep.
 # Manual per-service `concurrency_workers` always overrides this table; it
 # only affects the computed default.
-RAM_PER_PROCESS_MB_ESTIMATE = {
-    'PiperTTS': 200,
-    'KokoroTTS': 2400,
-    'MmsTTS': 500,
-    'SupertonicTTS': 700,
-}
+RAM_PER_PROCESS_MB_ESTIMATE = engine_registry.RAM_PER_PROCESS_MB_ESTIMATE
 
 # Hard ceiling for the *automatic* Kokoro pool size, independent of measured
 # available RAM.  A single Kokoro runner peaked at ~3.9 GB, so the old
@@ -43,13 +39,7 @@ RAM_PER_PROCESS_MB_ESTIMATE = {
 # a warning when they exceed the RAM-safe estimate.
 KOKORO_MAX_AUTO_WORKERS = 2
 
-SERVICE_POOL_MAP = {
-    'PiperTTS': 'Piper',
-    'KokoroTTS': 'Kokoro',
-    'EdgeTTS': 'EdgeTTS',
-    'MmsTTS': 'MMS',
-    'SupertonicTTS': 'Supertonic',
-}
+SERVICE_POOL_MAP = engine_registry.SERVICE_POOL_MAP
 
 
 class TTSOrchestrator:

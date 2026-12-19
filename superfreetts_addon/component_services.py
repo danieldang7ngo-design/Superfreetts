@@ -10,6 +10,7 @@ from . import logging_utils
 from . import stats
 from . import i18n
 from . import component_kokoro_manager, component_mms_manager, component_supertonic_setup
+from . import engine_registry
 
 logger = logging_utils.get_child_logger(__name__)
 sc = stats.StatsContext(stats.EventContext.services)
@@ -191,7 +192,7 @@ class ServicesPage(component_common.ConfigComponentBase):
         update_message(lineedit.text())
 
     def _supports_setup_shortcut(self, service) -> bool:
-        return service.name in {"KokoroTTS", "MmsTTS", "PiperTTS", "SupertonicTTS"}
+        return service.name in engine_registry.EXPENSIVE_SERVICES
 
     def _set_service_config_value_with_ui_sync(self, service_name: str, key: str, value: str):
         self.model.set_service_configuration_key(service_name, key, value)

@@ -13,16 +13,13 @@ from . import constants
 # from . import constants_events removed
 from . import logging_utils
 from . import voice_cache
+from . import engine_registry
 logger = logging_utils.get_child_logger(__name__)
 
 
 # Marker for "this attribute cannot be read without an instance".
 _NOT_AVAILABLE = object()
-# Engines that start slowly; startup defers them until the config page or the user asks.
-EXPENSIVE_SERVICES = {'PiperTTS', 'KokoroTTS', 'MmsTTS', 'SupertonicTTS'}
 
-# Order services are created in; a name not in this list sorts last (999).
-SERVICE_PRIORITY_ORDER = ["EdgeTTS", "PiperTTS", "KokoroTTS", "MmsTTS"]
 
 # Sentry reporting removed in Lite version
 
@@ -368,7 +365,7 @@ class ServiceManager():
         if instantiate_expensive and not self._expensive_services_loaded:
             logger.info('instantiate_all_services: Loading deferred expensive services (Piper, Kokoro, MMS)')
             loaded_expensive = []
-            for service_name in EXPENSIVE_SERVICES:
+            for service_name in engine_registry.EXPENSIVE_SERVICES:
                 if service_name in self._service_classes and service_name not in self.services:
                     try:
                         subclass = self._service_classes[service_name]
@@ -418,7 +415,7 @@ class ServiceManager():
 
         def get_priority(name):
             try:
-                return SERVICE_PRIORITY_ORDER.index(name)
+                return engine_registry.SERVICE_PRIORITY_ORDER.index(name)
             except ValueError:
                 return 999
 
@@ -426,7 +423,7 @@ class ServiceManager():
 
         for service_name in sorted_names:
             # Skip expensive services unless explicitly requested (instantiate_expensive=True)
-            if not instantiate_expensive and service_name in EXPENSIVE_SERVICES:
+            if not instantiate_expensive and service_name in engine_registry.EXPENSIVE_SERVICES:
                 logger.info(f'deferring expensive service {service_name} - will load on-demand when needed')
                 continue
             
@@ -435,7 +432,7 @@ class ServiceManager():
             logger.info(f'instantiating service {instance.name}')
             self.services[instance.name] = instance
 
-        deferred_count = sum(1 for s in sorted_names if (not instantiate_expensive and s in EXPENSIVE_SERVICES))
+        deferred_count = sum(1 for s in sorted_names if (not instantiate_expensive and s in engine_registry.EXPENSIVE_SERVICES))
         self._services_initialized = True
         
         # Mark expensive services as loaded if we actually instantiated them
@@ -548,7 +545,7 @@ class ServiceManager():
         if not self._expensive_services_loaded:
             logger.info('get_all_services: loading expensive services (Piper, Kokoro, MMS) for config dialog')
             # Load the deferred expensive services
-            for service_name in EXPENSIVE_SERVICES:
+            for service_name in engine_registry.EXPENSIVE_SERVICES:
                 if service_name not in self.services:
                     self.instantiate_service_lazy(service_name)
             self._expensive_services_loaded = True

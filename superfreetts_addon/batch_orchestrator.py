@@ -27,6 +27,7 @@ from . import i18n
 from . import source_text_resolver
 from . import batch_executor
 from . import batch_constants
+from . import engine_registry
 from . import text_utils
 from . import edgetts_metrics
 from . import edgetts_pacer
@@ -715,21 +716,10 @@ class BatchOrchestrator:
         Chunking is about what one engine call receives, so the limit is based
         on the *processed* text length, not the raw source text.
         """
-        batch_size_by_engine = {
-            'EdgeTTS': 3,
-            'PiperTTS': 5,
-            'KokoroTTS': 5,
-            'MmsTTS': 5,
-            'Piper': 5,
-            'Kokoro': 5,
-            'MMS': 5,
-            'SupertonicTTS': 5,
-            'Supertonic': 5,
-        }
         default_batch_size = 1
         all_chunks = []
         for service_name, group_tasks in engine_groups.items():
-            max_batch = batch_size_by_engine.get(service_name, default_batch_size)
+            max_batch = engine_registry.CHUNK_BATCH_SIZE_BY_ENGINE.get(service_name, default_batch_size)
             chunk = []
             chunk_chars = 0
             for item in group_tasks:
