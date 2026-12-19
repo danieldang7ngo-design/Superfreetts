@@ -9,14 +9,14 @@ from . import gui_utils
 from . import logging_utils
 from . import stats
 from . import i18n
-from . import component_kokoro_manager, component_mms_manager, component_supertonic_setup
 from . import engine_registry
+from .component_service_setup import ServiceSetupMixin
 
 logger = logging_utils.get_child_logger(__name__)
 sc = stats.StatsContext(stats.EventContext.services)
 
 
-class ServicesPage(component_common.ConfigComponentBase):
+class ServicesPage(ServiceSetupMixin, component_common.ConfigComponentBase):
 
     @sc.event(Event.open)
     def __init__(self, hypertts, dialog):
@@ -202,55 +202,6 @@ class ServicesPage(component_common.ConfigComponentBase):
             lineedit.setText(value)
         self.model_change()
 
-    def _open_setup_dialog_for_service(self, service):
-        if service.name == "KokoroTTS":
-            dlg = component_kokoro_manager.KokoroInstallManager(self.dialog)
-            if dlg.exec():
-                engine_path = component_kokoro_manager._get_python_exe()
-                if os.path.exists(engine_path):
-                    self._set_service_config_value_with_ui_sync(service.name, "engine_path", engine_path)
-            return
-
-        if service.name == "MmsTTS":
-            dlg = component_mms_manager.MmsInstallManager(self.dialog)
-            dlg.exec()
-            self.hypertts.service_manager.clear_voice_list_cache()
-            self.model_change()
-
-            from .mms_engine_manager import MmsEngineManager
-            engine_path = MmsEngineManager.get_python_exe()
-            if os.path.exists(engine_path):
-                self._set_service_config_value_with_ui_sync(service.name, "engine_path", engine_path)
-            return
-
-        if service.name == "PiperTTS":
-            from . import component_piper_setup
-            dlg = component_piper_setup.PiperSetupDialog(self.dialog)
-            dlg.exec()
-            # The executable_path config should point to the Python interpreter
-            # that runs piper_runner.py, NOT the piper engine folder. On Linux
-            # use the auto-detected system Python; on Windows the shared engine.
-            from .engine_manager import EngineManager
-            python_path = EngineManager.get_python_exe()
-            if python_path and os.path.exists(python_path):
-                self._set_service_config_value_with_ui_sync(service.name, "executable_path", python_path)
-            return
-
-        if service.name == "SupertonicTTS":
-            dlg = component_supertonic_setup.SupertonicSetupDialog(self.dialog)
-            dlg.exec()
-            self.hypertts.service_manager.clear_voice_list_cache()
-            self.model_change()
-            from .engine_manager import EngineManager
-            engine_path = EngineManager.get_python_exe()
-            if os.path.exists(engine_path):
-                self._set_service_config_value_with_ui_sync(service.name, "engine_path", engine_path)
-            if os.path.exists(constants.SUPERTONIC_CACHE_DIR):
-                self._set_service_config_value_with_ui_sync(service.name, "cache_path", constants.SUPERTONIC_CACHE_DIR)
-            if os.path.exists(constants.SUPERTONIC_CUSTOM_VOICES_DIR):
-                self._set_service_config_value_with_ui_sync(service.name, "custom_voices_path", constants.SUPERTONIC_CUSTOM_VOICES_DIR)
-            return
-
     def get_service_enable_change_fn(self, service):
         def enable_change(value):
             enabled = value == 2
@@ -376,60 +327,7 @@ class ServicesPage(component_common.ConfigComponentBase):
                 h_layout.addWidget(lineedit)
                 h_layout.addWidget(btn)
 
-                if service.name == "KokoroTTS" and key == "engine_path":
-                     install_btn = aqt.qt.QPushButton(i18n.get_text("button_install_kokoro", lang))
-                     def open_kokoro_manager(le=lineedit):
-                         dlg = component_kokoro_manager.KokoroInstallManager(self.dialog)
-                         if dlg.exec():
-                             default_path = component_kokoro_manager._get_python_exe()
-                             if os.path.exists(default_path):
-                                 le.setText(default_path)
-                     install_btn.clicked.connect(lambda checked=False, le=lineedit: open_kokoro_manager(le))
-                     gui_utils.configure_primary_button(install_btn)
-                     h_layout.addWidget(install_btn)
-
-                if service.name == "MmsTTS" and key == "engine_path":
-                     install_mms_btn = aqt.qt.QPushButton(i18n.get_text("button_install_mms", lang))
-                     def open_mms_manager_inline(le=lineedit):
-                         from . import component_mms_manager
-                         dlg = component_mms_manager.MmsInstallManager(self.dialog)
-                         dlg.exec()
-                         self.hypertts.service_manager.clear_voice_list_cache()
-                         self.model_change()
-                         from .mms_engine_manager import MmsEngineManager
-                         engine_path = MmsEngineManager.get_python_exe()
-                         if os.path.exists(engine_path):
-                             self._set_service_config_value_with_ui_sync(service.name, "engine_path", engine_path)
-                     install_mms_btn.clicked.connect(lambda checked=False, le=lineedit: open_mms_manager_inline(le))
-                     gui_utils.configure_primary_button(install_mms_btn)
-                     h_layout.addWidget(install_mms_btn)
-
-                if service.name == "PiperTTS" and key == "executable_path":
-                     setup_btn = aqt.qt.QPushButton(i18n.get_text("button_setup_piper", lang))
-                     def open_piper_setup(le=lineedit):
-                          from . import component_piper_setup
-                          dlg = component_piper_setup.PiperSetupDialog(self.dialog)
-                          dlg.exec()
-                          if os.path.exists(constants.PIPER_ENGINE_DIR):
-                              le.setText(constants.PIPER_ENGINE_DIR)
-                     setup_btn.clicked.connect(lambda checked=False, le=lineedit: open_piper_setup(le))
-                     gui_utils.configure_primary_button(setup_btn)
-                     h_layout.addWidget(setup_btn)
-
-                if service.name == "SupertonicTTS" and key == "engine_path":
-                     setup_btn = aqt.qt.QPushButton(i18n.get_text("button_setup_supertonic", lang))
-                     def open_supertonic_setup(le=lineedit):
-                         dlg = component_supertonic_setup.SupertonicSetupDialog(self.dialog)
-                         dlg.exec()
-                         from .engine_manager import EngineManager
-                         engine_path = EngineManager.get_python_exe()
-                         if os.path.exists(engine_path):
-                             le.setText(engine_path)
-                         self.hypertts.service_manager.clear_voice_list_cache()
-                         self.model_change()
-                     setup_btn.clicked.connect(lambda checked=False, le=lineedit: open_supertonic_setup(le))
-                     gui_utils.configure_primary_button(setup_btn)
-                     h_layout.addWidget(setup_btn)
+                self._add_file_setup_button(service, key, h_layout, lineedit, lang)
 
                 validation_label = aqt.qt.QLabel()
                 validation_label.setWordWrap(True)
@@ -459,65 +357,7 @@ class ServicesPage(component_common.ConfigComponentBase):
                 h_layout.addWidget(lineedit)
                 h_layout.addWidget(btn)
 
-                if service.name == "PiperTTS" and key == "models_path":
-                     dl_btn = aqt.qt.QPushButton(i18n.get_text("button_manage_voices", lang))
-                     def open_downloader(le=lineedit):
-                         dest_dir = le.text()
-                         if not dest_dir:
-                             dest_dir = constants.PIPER_MODELS_DIR
-                             os.makedirs(dest_dir, exist_ok=True)
-                             le.setText(dest_dir)
-
-                         from . import component_piper_manager
-                         dlg = component_piper_manager.PiperManagerDialog(self.dialog, dest_dir)
-                         dlg.exec()
-                         self.hypertts.service_manager.clear_voice_list_cache()
-
-                         self.model.set_service_enabled("PiperTTS", True)
-                         piper_cb = self.service_checkbox_map.get("PiperTTS")
-                         if piper_cb:
-                             piper_cb.setChecked(True)
-                         self.model_change()
-
-                     dl_btn.clicked.connect(lambda checked=False, le=lineedit: open_downloader(le))
-                     gui_utils.configure_secondary_button(dl_btn)
-
-                     setup_btn = aqt.qt.QPushButton(i18n.get_text("button_setup_piper", lang))
-                     def open_setup(le=lineedit):
-                         from . import component_piper_setup
-                         dlg = component_piper_setup.PiperSetupDialog(self.dialog)
-                         dlg.exec()
-                         if not le.text():
-                             le.setText(constants.PIPER_MODELS_DIR)
-                         self.hypertts.service_manager.clear_voice_list_cache()
-
-                         if os.path.exists(constants.PIPER_EXE_PATH):
-                             self.model.set_service_enabled("PiperTTS", True)
-                             piper_cb = self.service_checkbox_map.get("PiperTTS")
-                             if piper_cb:
-                                 piper_cb.setChecked(True)
-                             self.model_change()
-
-                     setup_btn.clicked.connect(lambda checked=False, le=lineedit: open_setup(le))
-                     gui_utils.configure_primary_button(setup_btn)
-
-                     h_layout.addWidget(dl_btn)
-                     h_layout.addWidget(setup_btn)
-
-                if service.name == "SupertonicTTS" and key == "custom_voices_path":
-                     manage_btn = aqt.qt.QPushButton(i18n.get_text("button_manage_supertonic_voices", lang))
-                     def open_supertonic_voice_manager(le=lineedit):
-                         dest_dir = le.text() or constants.SUPERTONIC_CUSTOM_VOICES_DIR
-                         os.makedirs(dest_dir, exist_ok=True)
-                         le.setText(dest_dir)
-                         from .component_supertonic_voice_manager import SupertonicVoiceManagerDialog
-                         dlg = SupertonicVoiceManagerDialog(self.dialog, dest_dir)
-                         dlg.exec()
-                         self.hypertts.service_manager.clear_voice_list_cache()
-                         self.model_change()
-                     manage_btn.clicked.connect(lambda checked=False, le=lineedit: open_supertonic_voice_manager(le))
-                     gui_utils.configure_secondary_button(manage_btn)
-                     h_layout.addWidget(manage_btn)
+                self._add_directory_setup_buttons(service, key, h_layout, lineedit, lang)
 
                 validation_label = aqt.qt.QLabel()
                 validation_label.setWordWrap(True)
