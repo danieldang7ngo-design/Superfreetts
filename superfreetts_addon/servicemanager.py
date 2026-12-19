@@ -18,6 +18,11 @@ logger = logging_utils.get_child_logger(__name__)
 
 # Marker for "this attribute cannot be read without an instance".
 _NOT_AVAILABLE = object()
+# Engines that start slowly; startup defers them until the config page or the user asks.
+EXPENSIVE_SERVICES = {'PiperTTS', 'KokoroTTS', 'MmsTTS', 'SupertonicTTS'}
+
+# Order services are created in; a name not in this list sorts last (999).
+SERVICE_PRIORITY_ORDER = ["EdgeTTS", "PiperTTS", "KokoroTTS", "MmsTTS"]
 
 # Sentry reporting removed in Lite version
 
@@ -358,7 +363,6 @@ class ServiceManager():
             self.init_services()
 
         # Expensive services to defer unless explicitly requested (e.g., by config dialog)
-        EXPENSIVE_SERVICES = {'PiperTTS', 'KokoroTTS', 'MmsTTS', 'SupertonicTTS'}
 
         # If expensive services are requested but not yet loaded, load them now
         if instantiate_expensive and not self._expensive_services_loaded:
@@ -411,11 +415,10 @@ class ServiceManager():
         logger.info(f'instantiating services (expensive_services: {"included" if instantiate_expensive else "deferred"})')
         
         # Sort by priority to maintain consistent ordering
-        priority_order = ["EdgeTTS", "PiperTTS", "KokoroTTS", "MmsTTS"]
 
         def get_priority(name):
             try:
-                return priority_order.index(name)
+                return SERVICE_PRIORITY_ORDER.index(name)
             except ValueError:
                 return 999
 
@@ -545,7 +548,6 @@ class ServiceManager():
         if not self._expensive_services_loaded:
             logger.info('get_all_services: loading expensive services (Piper, Kokoro, MMS) for config dialog')
             # Load the deferred expensive services
-            EXPENSIVE_SERVICES = {'PiperTTS', 'KokoroTTS', 'MmsTTS', 'SupertonicTTS'}
             for service_name in EXPENSIVE_SERVICES:
                 if service_name not in self.services:
                     self.instantiate_service_lazy(service_name)

@@ -73,8 +73,6 @@ class SuperFreeTTS():
         self._cleanup_thread = None
 
         from .tts_orchestrator import TTSOrchestrator
-        from .ui_controller import UIController
-        from .job_pipeline import JobPipeline
 
         self.config_store = config_store_module.ConfigStore(anki_utils, service_manager)
         self.config = self.config_store.config
@@ -83,8 +81,6 @@ class SuperFreeTTS():
         gui_utils.set_active_theme(self.config_store.get_ui_theme())
 
         self.orchestrator = TTSOrchestrator(self)
-        self.ui = UIController(self)
-        self.pipeline = JobPipeline(self)
 
         self.realtime_manager = realtime_manager_module.RealtimeManager(self)
         self.batch_orchestrator = batch_orchestrator_module.BatchOrchestrator(self)
