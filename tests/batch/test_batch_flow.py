@@ -200,7 +200,7 @@ class TestMultiEngineExecutorSingleton:
         b = get_multi_engine_executor(engine_config={"EdgeTTS": 5})
         assert a is not b
 
-    def test_shutdown_executor_is_recreated(self):
+    def test_shutdown_multi_engine_executor_is_recreated(self):
         """A profile close shuts the singleton down; the next call must not
         return the dead executor (Anki reuses add-on modules across profile
         switches)."""
@@ -219,7 +219,7 @@ class TestFallbackExecutorSingleton:
         import superfreetts_addon.batch_executor as batch_executor_module
         batch_executor_module._fallback_executor = None
 
-    def test_shutdown_executor_is_recreated(self):
+    def test_shutdown_batch_executor_is_recreated(self):
         a = get_batch_executor()
         a.shutdown(wait=False)
 

@@ -38,7 +38,7 @@ from superfreetts_addon.engines import mms_engine_manager  # noqa: E402
 @pytest.mark.unit
 class TestEngineManagerPlatformGuard:
 
-    def test_ensure_installed_fails_fast_on_non_windows_without_downloading(self):
+    def test_engine_manager_ensure_installed_fails_fast_on_non_windows_without_downloading(self):
         with patch.object(engine_manager.platform, 'system', return_value='Darwin'), \
              patch.object(engine_manager, 'TurboDownloader') as mock_downloader, \
              patch.object(engine_manager.EngineManager, 'is_installed', return_value=False):
@@ -91,7 +91,7 @@ class TestEngineManagerPlatformGuard:
 @pytest.mark.unit
 class TestMmsEngineManagerPlatformGuard:
 
-    def test_ensure_installed_fails_fast_on_non_windows_without_downloading(self):
+    def test_mms_engine_manager_ensure_installed_fails_fast_on_non_windows_without_downloading(self):
         with patch.object(mms_engine_manager.platform, 'system', return_value='Darwin'), \
              patch.object(mms_engine_manager, 'TurboDownloader') as mock_downloader, \
              patch.object(mms_engine_manager.MmsEngineManager, 'is_installed', return_value=False):

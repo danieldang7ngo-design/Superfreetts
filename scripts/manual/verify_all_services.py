@@ -1,8 +1,8 @@
 import sys
 import os
+from pathlib import Path
 
-# Setup path to include the addon directory
-addon_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+addon_dir = str(Path(__file__).resolve().parents[2])
 sys.path.append(addon_dir)
 
 import superfreetts_addon.servicemanager as servicemanager
@@ -18,8 +18,7 @@ def main():
     print("Service Visibility Report:")
     print("-" * 30)
     for instance in sm.get_all_services():
-        # Check if enabled (should be True for EdgeTTS now)
-        print(f"Service: {instance.name:<20} | Enabled: {instance.enabled}")
+        print(f"Service: {instance.name:<20} | Status: {'ACTIVE' if instance.enabled else 'DISABLED'}")
     print("-" * 30)
 
 if __name__ == '__main__':
