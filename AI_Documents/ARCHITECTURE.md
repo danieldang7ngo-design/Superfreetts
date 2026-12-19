@@ -78,7 +78,7 @@ Create `superfreetts_addon/services/service_<name>.py`. The class inherits
 `ServiceBase` (`core/service.py`), sets `service_fee = constants.ServiceFee.free`
 and `service_type`, and implements `voice_list()` and `get_tts_audio(...)`.
 No registration edit: `servicemanager.py:114-134` picks up the file itself and
-`:301-336` picks up the class. Run `tests/test_service_imports.py`.
+`:301-336` picks up the class. Run `tests/services/test_service_imports.py`.
 (A separate piece: the `service_description_<ClassName>` key in
 `locales/*.json` — outside this refactor's scope.)
 
@@ -95,8 +95,8 @@ last at 999). Add **one row** to `_SETUP_HANDLERS`
 from it) plus a button row in `FILE_SETUP_BUTTONS`/`DIRECTORY_SETUP_BUTTONS`
 (`:219-229`) plus an opener function and its own install-dialog module
 (`component_*_manager.py` or `component_*_setup.py`). Run
-`tests/test_engine_registry.py`, `tests/test_service_setup_dispatch.py`,
-`tests/test_service_imports.py`, then the full pytest suite.
+`tests/engines/test_engine_registry.py`, `tests/engines/test_service_setup_dispatch.py`,
+`tests/services/test_service_imports.py`, then the full pytest suite.
 
 ### 4.3 Remove a local engine
 
@@ -137,7 +137,7 @@ Do not edit these when adding a feature:
 - `superfreetts_addon/release_notes.py` (release-notes text)
 - `superfreetts_addon/version.py`, `manifest.json`, `CHANGELOG.md`
 - `superfreetts_addon/services/voicelist.py` (legacy empty list, locked by
-  `tests/test_service_imports.py:49-53`)
+  `tests/services/test_service_imports.py:49-53`)
 - `build_share.py`, `scripts/`, `tests/` (do not edit existing tests to make
   them pass)
 
@@ -161,16 +161,47 @@ refactor.
 
 | Command | What it guards |
 |---|---|
-| `.venv/bin/python -m pytest tests/ -q --tb=short` | Whole suite (baseline 1190 passed, 1 skipped, measured 2026-12-19) |
+| `.venv/bin/python -m pytest tests/ -q --tb=short` | Whole suite (baseline 1149 passed, 1 skipped, 1150 collected, measured 2026-12-19) |
 | `.venv/bin/ruff check superfreetts_addon build_share.py scripts tests` | Lint (skips `external/`) |
 | `.venv/bin/bandit -ll -r superfreetts_addon` | Security; the gate is severity `High: 0`, `Medium: 0` |
 | `.venv/bin/python scripts/i18n_audit.py --check` | en/vi text keys 405/405 |
-| `.venv/bin/python -m pytest tests/test_line_endings.py -q` | `.py` in `superfreetts_addon/` CRLF, in `tests/` LF |
-| `tests/test_dead_code_guard.py` | Code deleted in 26.12.2 must not come back |
-| `tests/test_ui_smoke.py` | Builds the dialogs/pages, including all 6 Settings tabs |
-| `tests/test_service_imports.py` | Imports every `services/service_*.py` and runner |
-| `tests/test_engine_registry.py` | The 5 `engines/engine_registry.py` tables match the old values + `is_managed_service` |
-| `tests/test_settings_tabs.py` | `SETTINGS_TABS` has exactly 6 rows in order, label keys present in en/vi |
-| `tests/test_service_setup_dispatch.py` | `SETUP_DIALOGS` keys match `engine_registry.EXPENSIVE_SERVICES`; unknown service returns `None` |
-| `tests/test_gui_theme_module.py` + `tests/test_gui_utils_themes.py` | `gui_utils` still re-exports the same objects from `gui_theme`; the 7 theme CSS blocks are unchanged |
-| `tests/test_component_services_unit.py` | Services page behaviour after the mixin split |
+| `.venv/bin/python -m pytest tests/infra/test_line_endings.py -q` | `.py` in `superfreetts_addon/` CRLF, in `tests/` LF |
+| `tests/infra/test_dead_code_guard.py` | Only the 2 vendored guards remain: packages removed in 26.12.2 must not return or be imported |
+| `tests/ui/test_ui_smoke.py` | Builds the dialogs/pages, including all 6 Settings tabs |
+| `tests/services/test_service_imports.py` | Imports every `services/service_*.py` and runner |
+| `tests/engines/test_engine_registry.py` | The 5 `engines/engine_registry.py` tables match the old values + `is_managed_service` |
+| `tests/ui/test_settings_tabs.py` | `SETTINGS_TABS` has exactly 6 rows in order, label keys present in en/vi |
+| `tests/engines/test_service_setup_dispatch.py` | `SETUP_DIALOGS` keys match `engine_registry.EXPENSIVE_SERVICES`; unknown service returns `None` |
+| `tests/ui/test_gui_theme_module.py` + `tests/ui/test_gui_utils_themes.py` | `gui_utils` still re-exports the same objects from `gui_theme`; the 7 theme CSS blocks are unchanged |
+| `tests/engines/test_component_services_unit.py` | Services page behaviour after the mixin split |
+
+### 7.1 Test tree
+
+`tests/` is split into 10 subdirectories, each with its own `__init__.py`. Test
+files (`test_*.py`) per directory:
+
+| Directory | Test files |
+|---|---:|
+| `tests/config/` | 5 |
+| `tests/audio/` | 5 |
+| `tests/realtime/` | 3 |
+| `tests/editor/` | 1 |
+| `tests/engines/` | 7 |
+| `tests/services/` | 27 |
+| `tests/batch/` | 20 |
+| `tests/ui/` | 6 |
+| `tests/core/` | 17 |
+| `tests/infra/` | 10 |
+| **Total** | **101** |
+
+Five infrastructure files stay at the root of `tests/`: `__init__.py`,
+`conftest.py`, `helpers.py`, `mock_anki.py`, `qt_stub.py`. In total `tests/`
+holds 116 `.py` files (101 test files + 10 subdirectory `__init__.py` + 5 root
+files); the suite collects 1150 tests (1149 passed, 1 skipped).
+
+Notes:
+- `tests/infra/test_dead_code_guard.py` now holds only the 2 vendored guards
+  (packages removed in 26.12.2 must not return or be imported).
+- The 0-test stub `test_issue4_preset_voice.py` in `tests/ui/` was deleted on
+  2026-12-19; its docstring pointed at `tests/config/test_preset_voice_repair.py`
+  and `tests/ui/test_component_voiceselection.py`.

@@ -94,8 +94,8 @@ so the shipped cap stays 3. Don't edit `batch_constants.py` directly.
 
 **Tests:**
 ```
-python -m pytest tests/ -q --tb=short       # all (1190 passed, 1 skipped, ~13s; 2026-12-19)
-python -m pytest tests/test_batch_flow.py   # single file
+python -m pytest tests/ -q --tb=short       # all (1149 passed, 1 skipped, 1150 collected, ~13s; 2026-12-19)
+python -m pytest tests/batch/test_batch_flow.py   # single file
 python -m pytest tests/ -q --cov=superfreetts_addon --cov-report=json:coverage.json
 python scripts/check_critical_coverage.py coverage.json
 ```

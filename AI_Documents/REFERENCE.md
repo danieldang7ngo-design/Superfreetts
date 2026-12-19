@@ -83,8 +83,8 @@ Registered in `constants.py` (`GRAPHICS_ICON_*`), wired to buttons in
 ## 5. Test Suite
 
 ```powershell
-python -m pytest tests/ -q --tb=short                  # all (1190 passed, 1 skipped, ~13s; 2026-12-19)
-python -m pytest tests/test_batch_cache_dedup.py -v     # single file
+python -m pytest tests/ -q --tb=short                  # all (1149 passed, 1 skipped, 1150 collected, ~13s; 2026-12-19)
+python -m pytest tests/batch/test_batch_cache_dedup.py -v     # single file
 # use the venv on this box: system python lacks pytest-cov
 .venv/bin/python -m pytest tests/ -q --cov=superfreetts_addon --cov-report=json:coverage.json
 python scripts/check_critical_coverage.py coverage.json
