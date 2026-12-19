@@ -32,7 +32,7 @@ from collections import OrderedDict
 from . import batch_constants
 from . import logging_utils
 from . import resource_manager
-from . import engine_registry
+from .engines import engine_registry
 
 logger = logging_utils.get_child_logger(__name__)
 

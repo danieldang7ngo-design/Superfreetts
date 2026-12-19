@@ -5,14 +5,14 @@ import threading
 import platform
 from aqt import mw
 from aqt.qt import *
-from . import archive_utils
-from . import i18n
-from . import gui_utils
-from . import logging_utils
-from . import component_piper_manager
-from . import constants
-from . import service_logger
-from .download_sources import (
+from .. import archive_utils
+from .. import i18n
+from .. import gui_utils
+from .. import logging_utils
+from .. import component_piper_manager
+from .. import constants
+from .. import service_logger
+from ..download_sources import (
     PIPER_ENGINE_SHA256_LINUX,
     PIPER_ENGINE_SHA256_WINDOWS,
     PIPER_ENGINE_SIZE_LINUX,
@@ -113,7 +113,7 @@ class PiperSetupDialog(QDialog):
                 archive_path = os.path.join(constants.PIPER_ENGINE_DIR, "piper.zip" if is_zip else "piper.tar.gz")
                 expected_sha256 = PIPER_ENGINE_SHA256_WINDOWS if is_zip else PIPER_ENGINE_SHA256_LINUX
                 expected_size = PIPER_ENGINE_SIZE_WINDOWS if is_zip else PIPER_ENGINE_SIZE_LINUX
-                from .downloader import TurboDownloader
+                from ..downloader import TurboDownloader
 
                 def on_download_progress(data):
                     percent = int(data.get("percent", 0))
@@ -154,7 +154,7 @@ class PiperSetupDialog(QDialog):
 
 
             # Unified Engine Setup (Portable Python on Windows, system Python on Linux)
-            from .engine_manager import EngineManager
+            from ..engine_manager import EngineManager
             
             if not EngineManager.is_installed():
                 mw.taskman.run_on_main(lambda: self.status_label.setText(i18n.get_text("piper_setup_installing_runtime", self.lang)))

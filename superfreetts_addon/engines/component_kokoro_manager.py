@@ -9,14 +9,14 @@ import time
 from aqt import mw
 from aqt.qt import *
 from aqt.utils import showInfo, showWarning
-from . import archive_utils
-from . import i18n
-from . import logging_utils
-from . import constants
-from . import service_logger
-from . import system_utils
-from .downloader import TurboDownloader
-from .download_sources import (
+from .. import archive_utils
+from .. import i18n
+from .. import logging_utils
+from .. import constants
+from .. import service_logger
+from .. import system_utils
+from ..downloader import TurboDownloader
+from ..download_sources import (
     GET_PIP_SHA256,
     GET_PIP_SIZE,
     GET_PIP_URL,
@@ -159,7 +159,7 @@ class KokoroInstallManager(QDialog):
             self.log("Stopping any active Kokoro processes...")
             # 1. Kill active runner processes from our pool
             try:
-                from .services.service_kokoro import _kokoro_pool
+                from ..services.service_kokoro import _kokoro_pool
                 _kokoro_pool.stop_all()
             except Exception as e:
                 logger.warning(f"Pool cleanup failed: {e}")
@@ -212,7 +212,7 @@ class KokoroInstallManager(QDialog):
             os.makedirs(path, exist_ok=True)
 
     def _install_worker(self):
-        from . import service_logger
+        from .. import service_logger
         try:
             self._ensure_dir(constants.KOKORO_ENGINE_DIR)
             self._ensure_dir(_get_models_dir())

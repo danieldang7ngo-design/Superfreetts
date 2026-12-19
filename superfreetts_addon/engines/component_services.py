@@ -1,14 +1,14 @@
 import os
 import aqt.qt
 
-from . import component_common
-from .config import config_models
-from . import constants
-from .stats import Event
-from . import gui_utils
-from . import logging_utils
-from . import stats
-from . import i18n
+from .. import component_common
+from ..config import config_models
+from .. import constants
+from ..stats import Event
+from .. import gui_utils
+from .. import logging_utils
+from .. import stats
+from .. import i18n
 from . import engine_registry
 from .component_service_setup import ServiceSetupMixin
 

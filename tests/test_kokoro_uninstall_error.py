@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from superfreetts_addon import component_kokoro_manager as kokoro
+from superfreetts_addon.engines import component_kokoro_manager as kokoro
 from superfreetts_addon.services import service_kokoro
 
 

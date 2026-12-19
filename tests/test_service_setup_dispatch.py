@@ -4,7 +4,7 @@ import types
 
 import pytest
 
-from superfreetts_addon import component_service_setup, component_services, engine_registry
+from superfreetts_addon.engines import component_service_setup, component_services, engine_registry
 
 
 LOCAL_ENGINES = ("KokoroTTS", "MmsTTS", "PiperTTS", "SupertonicTTS")

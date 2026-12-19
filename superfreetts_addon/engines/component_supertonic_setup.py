@@ -6,13 +6,13 @@ import threading
 from aqt import mw
 from aqt.qt import *
 
-from . import constants
-from . import gui_utils
-from . import i18n
-from . import logging_utils
-from . import service_logger
+from .. import constants
+from .. import gui_utils
+from .. import i18n
+from .. import logging_utils
+from .. import service_logger
 from .component_supertonic_voice_manager import SupertonicVoiceManagerDialog
-from .engine_manager import EngineManager
+from ..engine_manager import EngineManager
 
 logger = logging_utils.get_child_logger(__name__)
 

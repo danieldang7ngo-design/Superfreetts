@@ -12,7 +12,7 @@ from . import component_about
 from . import component_changes
 from . import component_donation
 from . import component_preferences
-from . import component_services
+from .engines import component_services
 from . import component_usage
 from .config import config_models
 from . import gui_utils

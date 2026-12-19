@@ -16,7 +16,7 @@ sys.path.insert(0, addon_dir)
 sys.path.insert(0, os.path.join(addon_dir, "external"))
 
 from superfreetts_addon import archive_utils
-from superfreetts_addon import component_piper_setup as cps
+from superfreetts_addon.engines import component_piper_setup as cps
 from superfreetts_addon import constants
 from superfreetts_addon import downloader as downloader_module
 from superfreetts_addon import engine_manager

@@ -5,7 +5,7 @@ from aqt.qt import *
 from . import i18n
 from . import gui_utils
 from .downloader import TurboDownloader
-from .mms_engine_manager import MmsEngineManager
+from .engines.mms_engine_manager import MmsEngineManager
 from . import constants
 from . import logging_utils
 from . import system_utils

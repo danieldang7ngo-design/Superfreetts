@@ -32,7 +32,7 @@ from tests import mock_anki
 mock_anki.mock_all()
 
 from superfreetts_addon import engine_manager  # noqa: E402
-from superfreetts_addon import mms_engine_manager  # noqa: E402
+from superfreetts_addon.engines import mms_engine_manager  # noqa: E402
 
 
 @pytest.mark.unit

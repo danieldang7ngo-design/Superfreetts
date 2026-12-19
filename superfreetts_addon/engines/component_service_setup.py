@@ -2,11 +2,12 @@ import os
 
 import aqt.qt
 
-from . import component_kokoro_manager, component_mms_manager, component_supertonic_setup
-from . import constants
+from . import component_kokoro_manager, component_supertonic_setup
+from .. import component_mms_manager
+from .. import constants
 from . import engine_registry
-from . import gui_utils
-from . import i18n
+from .. import gui_utils
+from .. import i18n
 
 
 # Hộp thoại cài của từng engine. Nhận trang Services (page) và service để
@@ -39,7 +40,7 @@ def _open_piper_setup_dialog(page, service):
     # The executable_path config should point to the Python interpreter
     # that runs piper_runner.py, NOT the piper engine folder. On Linux
     # use the auto-detected system Python; on Windows the shared engine.
-    from .engine_manager import EngineManager
+    from ..engine_manager import EngineManager
     python_path = EngineManager.get_python_exe()
     if python_path and os.path.exists(python_path):
         page._set_service_config_value_with_ui_sync(service.name, "executable_path", python_path)
@@ -50,7 +51,7 @@ def _open_supertonic_setup_dialog(page, service):
     dlg.exec()
     page.hypertts.service_manager.clear_voice_list_cache()
     page.model_change()
-    from .engine_manager import EngineManager
+    from ..engine_manager import EngineManager
     engine_path = EngineManager.get_python_exe()
     if os.path.exists(engine_path):
         page._set_service_config_value_with_ui_sync(service.name, "engine_path", engine_path)
@@ -101,7 +102,7 @@ def _add_mms_install_button(page, service, h_layout, lineedit, lang):
     install_mms_btn = aqt.qt.QPushButton(i18n.get_text("button_install_mms", lang))
 
     def open_mms_manager_inline(le=lineedit):
-        from . import component_mms_manager
+        from .. import component_mms_manager
         dlg = component_mms_manager.MmsInstallManager(page.dialog)
         dlg.exec()
         page.hypertts.service_manager.clear_voice_list_cache()
@@ -137,7 +138,7 @@ def _add_supertonic_setup_button(page, service, h_layout, lineedit, lang):
     def open_supertonic_setup(le=lineedit):
         dlg = component_supertonic_setup.SupertonicSetupDialog(page.dialog)
         dlg.exec()
-        from .engine_manager import EngineManager
+        from ..engine_manager import EngineManager
         engine_path = EngineManager.get_python_exe()
         if os.path.exists(engine_path):
             le.setText(engine_path)
@@ -160,7 +161,7 @@ def _add_piper_model_buttons(page, service, h_layout, lineedit, lang):
             os.makedirs(dest_dir, exist_ok=True)
             le.setText(dest_dir)
 
-        from . import component_piper_manager
+        from .. import component_piper_manager
         dlg = component_piper_manager.PiperManagerDialog(page.dialog, dest_dir)
         dlg.exec()
         page.hypertts.service_manager.clear_voice_list_cache()

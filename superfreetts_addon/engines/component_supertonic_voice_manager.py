@@ -4,10 +4,10 @@ import shutil
 from aqt import mw
 from aqt.qt import *
 
-from . import constants
-from . import gui_utils
-from . import i18n
-from .services import service_supertonic
+from .. import constants
+from .. import gui_utils
+from .. import i18n
+from ..services import service_supertonic
 
 
 class SupertonicVoiceManagerDialog(QDialog):

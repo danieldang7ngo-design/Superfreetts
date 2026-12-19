@@ -13,7 +13,7 @@ from . import constants
 # from . import constants_events removed
 from . import logging_utils
 from . import voice_cache
-from . import engine_registry
+from .engines import engine_registry
 logger = logging_utils.get_child_logger(__name__)
 
 

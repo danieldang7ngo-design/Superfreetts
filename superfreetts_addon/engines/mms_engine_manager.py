@@ -4,13 +4,13 @@ import threading
 import platform
 from typing import Optional, Callable, Tuple
 
-from . import archive_utils
-from . import logging_utils
-from . import service_logger
-from . import system_utils
-from .downloader import TurboDownloader
-from . import constants
-from .download_sources import (
+from .. import archive_utils
+from .. import logging_utils
+from .. import service_logger
+from .. import system_utils
+from ..downloader import TurboDownloader
+from .. import constants
+from ..download_sources import (
     GET_PIP_SHA256,
     GET_PIP_SIZE,
     GET_PIP_URL,

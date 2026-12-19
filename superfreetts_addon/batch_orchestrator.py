@@ -27,7 +27,7 @@ from . import i18n
 from . import source_text_resolver
 from . import batch_executor
 from . import batch_constants
-from . import engine_registry
+from .engines import engine_registry
 from . import text_utils
 from . import edgetts_metrics
 from .audio import edgetts_pacer

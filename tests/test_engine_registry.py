@@ -2,7 +2,7 @@
 
 import pytest
 
-from superfreetts_addon import engine_registry
+from superfreetts_addon.engines import engine_registry
 from superfreetts_addon import tts_orchestrator
 
 

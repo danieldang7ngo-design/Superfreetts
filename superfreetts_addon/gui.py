@@ -15,7 +15,7 @@ from . import component_batch
 from . import component_workflow
 from .realtime import component_realtime
 from .editor import component_presetmappingrules
-from . import component_services
+from .engines import component_services
 from . import component_preferences
 from . import component_settings
 # from . import component_easy removed

@@ -8,7 +8,7 @@ from . import system_utils
 from . import batch_executor
 from .config import config_models
 from . import logging_utils
-from . import engine_registry
+from .engines import engine_registry
 
 logger = logging_utils.get_child_logger(__name__)
 
