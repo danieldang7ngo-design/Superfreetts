@@ -21,28 +21,93 @@ from . import logging_utils
 
 logger = logging_utils.get_child_logger(__name__)
 
+# One row per sidebar tab, in display order.
+# name:       attribute prefix (btn_<name>, <name>_container, <name>_page)
+# label_key:  i18n key name for the sidebar button text (read by tests)
+# label:      callable(lang) -> button text; keeps get_text("...") literal for i18n_audit
+# needs_dialog: True -> page_class(hypertts, self), False -> page_class(hypertts)
+# model_getter: method on hypertts whose return value goes to page.load_model(),
+#               or None when the page does not load a model
+# draw_kwargs: keyword arguments passed to page.draw()
+SETTINGS_TABS = (
+    {
+        "name": "services",
+        "label_key": "tab_services",
+        "label": lambda lang: i18n.get_text("tab_services", lang),
+        "page_class": component_services.ServicesPage,
+        "needs_dialog": True,
+        "model_getter": "get_configuration",
+        "draw_kwargs": {"show_action_buttons": False},
+    },
+    {
+        "name": "preferences",
+        "label_key": "tab_preferences",
+        "label": lambda lang: i18n.get_text("tab_preferences", lang),
+        "page_class": component_preferences.PreferencesPage,
+        "needs_dialog": True,
+        "model_getter": "get_preferences",
+        "draw_kwargs": {"show_action_buttons": False},
+    },
+    {
+        "name": "changes",
+        "label_key": "tab_changes",
+        "label": lambda lang: i18n.get_text("tab_changes", lang),
+        "page_class": component_changes.ChangesPage,
+        "needs_dialog": False,
+        "model_getter": None,
+        "draw_kwargs": {},
+    },
+    {
+        "name": "donation",
+        "label_key": "tab_donation",
+        "label": lambda lang: i18n.get_text("tab_donation", lang),
+        "page_class": component_donation.DonationPage,
+        "needs_dialog": False,
+        "model_getter": None,
+        "draw_kwargs": {},
+    },
+    {
+        "name": "about",
+        "label_key": "tab_about",
+        "label": lambda lang: i18n.get_text("tab_about", lang),
+        "page_class": component_about.AboutPage,
+        "needs_dialog": False,
+        "model_getter": None,
+        "draw_kwargs": {},
+    },
+    {
+        "name": "usage",
+        "label_key": "tab_usage",
+        "label": lambda lang: i18n.get_text("tab_usage", lang),
+        "page_class": component_usage.UsagePage,
+        "needs_dialog": False,
+        "model_getter": None,
+        "draw_kwargs": {},
+    },
+)
+
 
 class SettingsDialog(aqt.qt.QDialog):
     def __init__(self, hypertts, initial_tab=0, parent=None):
         super().__init__(parent)
         self.hypertts = hypertts
-        self.initial_tab = 0 if initial_tab not in (0, 1, 2, 3, 4, 5) else initial_tab
+        self.initial_tab = initial_tab if initial_tab in range(len(SETTINGS_TABS)) else 0
         self._saved_once = False
         self._initial_snapshot = None
 
         self.setUpdatesEnabled(False)
         self.setWindowFlag(aqt.qt.Qt.WindowType.WindowMinMaxButtonsHint, True)
 
-        self.services_page = component_services.ServicesPage(hypertts, self)
-        self.services_page.load_model(hypertts.get_configuration())
-
-        self.preferences_page = component_preferences.PreferencesPage(hypertts, self)
-        self.preferences_page.load_model(hypertts.get_preferences())
-
-        self.changes_page = component_changes.ChangesPage(hypertts)
-        self.donation_page = component_donation.DonationPage(hypertts)
-        self.about_page = component_about.AboutPage(hypertts)
-        self.usage_page = component_usage.UsagePage(hypertts)
+        for tab in SETTINGS_TABS:
+            page_class = tab["page_class"]
+            if tab["needs_dialog"]:
+                page = page_class(hypertts, self)
+            else:
+                page = page_class(hypertts)
+            model_getter = tab["model_getter"]
+            if model_getter is not None:
+                page.load_model(getattr(hypertts, model_getter)())
+            setattr(self, f"{tab['name']}_page", page)
 
         self._page_buttons = []
         self._page_built = set()
@@ -91,20 +156,11 @@ class SettingsDialog(aqt.qt.QDialog):
         sidebar_layout.setContentsMargins(8, 18, 8, 8)
         sidebar_layout.setSpacing(8)
 
-        self.btn_services = self._create_sidebar_button(i18n.get_text("tab_services", lang))
-        self.btn_preferences = self._create_sidebar_button(i18n.get_text("tab_preferences", lang))
-        self.btn_changes = self._create_sidebar_button(i18n.get_text("tab_changes", lang))
-        self.btn_donation = self._create_sidebar_button(i18n.get_text("tab_donation", lang))
-        self.btn_about = self._create_sidebar_button(i18n.get_text("tab_about", lang))
-        self.btn_usage = self._create_sidebar_button(i18n.get_text("tab_usage", lang))
-        self._page_buttons = [
-            self.btn_services,
-            self.btn_preferences,
-            self.btn_changes,
-            self.btn_donation,
-            self.btn_about,
-            self.btn_usage,
-        ]
+        self._page_buttons = []
+        for tab in SETTINGS_TABS:
+            button = self._create_sidebar_button(tab["label"](lang))
+            setattr(self, f"btn_{tab['name']}", button)
+            self._page_buttons.append(button)
 
         for btn in self._page_buttons:
             sidebar_layout.addWidget(btn)
@@ -121,18 +177,10 @@ class SettingsDialog(aqt.qt.QDialog):
         body_layout.addWidget(sidebar_scroll)
 
         self.pages = aqt.qt.QStackedWidget()
-        self.services_container = self._build_page_container()
-        self.preferences_container = self._build_page_container()
-        self.changes_container = self._build_page_container()
-        self.donation_container = self._build_page_container()
-        self.about_container = self._build_page_container()
-        self.usage_container = self._build_page_container()
-        self.pages.addWidget(self.services_container)
-        self.pages.addWidget(self.preferences_container)
-        self.pages.addWidget(self.changes_container)
-        self.pages.addWidget(self.donation_container)
-        self.pages.addWidget(self.about_container)
-        self.pages.addWidget(self.usage_container)
+        for tab in SETTINGS_TABS:
+            container = self._build_page_container()
+            setattr(self, f"{tab['name']}_container", container)
+            self.pages.addWidget(container)
         body_layout.addWidget(self.pages, 1)
 
         main_layout.addLayout(body_layout, 1)
@@ -152,12 +200,11 @@ class SettingsDialog(aqt.qt.QDialog):
         button_layout.addWidget(self.cancel_button)
         main_layout.addLayout(button_layout)
 
-        self.btn_services.clicked.connect(lambda: self.switch_page(0))
-        self.btn_preferences.clicked.connect(lambda: self.switch_page(1))
-        self.btn_changes.clicked.connect(lambda: self.switch_page(2))
-        self.btn_donation.clicked.connect(lambda: self.switch_page(3))
-        self.btn_about.clicked.connect(lambda: self.switch_page(4))
-        self.btn_usage.clicked.connect(lambda: self.switch_page(5))
+        for index, tab in enumerate(SETTINGS_TABS):
+            button = getattr(self, f"btn_{tab['name']}")
+            button.clicked.connect(
+                lambda _checked=False, page_index=index: self.switch_page(page_index)
+            )
 
         self.switch_page(self.initial_tab)
 
@@ -184,18 +231,11 @@ class SettingsDialog(aqt.qt.QDialog):
     def _ensure_page_built(self, index):
         if index in self._page_built:
             return
-        if index == 0:
-            self.services_page.draw(self.services_container.layout(), show_action_buttons=False)
-        elif index == 1:
-            self.preferences_page.draw(self.preferences_container.layout(), show_action_buttons=False)
-        elif index == 2:
-            self.changes_page.draw(self.changes_container.layout())
-        elif index == 3:
-            self.donation_page.draw(self.donation_container.layout())
-        elif index == 4:
-            self.about_page.draw(self.about_container.layout())
-        elif index == 5:
-            self.usage_page.draw(self.usage_container.layout())
+        if 0 <= index < len(SETTINGS_TABS):
+            tab = SETTINGS_TABS[index]
+            page = getattr(self, f"{tab['name']}_page")
+            container = getattr(self, f"{tab['name']}_container")
+            page.draw(container.layout(), **tab["draw_kwargs"])
         self._page_built.add(index)
 
     def switch_page(self, index):
