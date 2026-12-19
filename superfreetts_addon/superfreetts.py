@@ -29,10 +29,10 @@ from . import audio_file_store
 from . import note_audio_updater
 from . import source_text_resolver
 from . import config_store as config_store_module
-from . import realtime_manager as realtime_manager_module
+from .realtime import realtime_manager as realtime_manager_module
 from . import batch_orchestrator as batch_orchestrator_module
 from . import audio_generator as audio_generator_module
-from . import editor_manager as editor_manager_module
+from .editor import editor_manager as editor_manager_module
 from . import usage_tracker
 logger = logging_utils.get_child_logger(__name__)
 

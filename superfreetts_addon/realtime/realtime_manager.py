@@ -12,13 +12,13 @@ import re
 
 from typing import List, Optional, Tuple, Any
 
-from . import constants
-from . import config_models
-from . import errors
-from . import voice as voice_module
-from . import text_utils
-from . import context
-from . import logging_utils
+from .. import constants
+from .. import config_models
+from .. import errors
+from .. import voice as voice_module
+from .. import text_utils
+from .. import context
+from .. import logging_utils
 
 logger = logging_utils.get_child_logger(__name__)
 

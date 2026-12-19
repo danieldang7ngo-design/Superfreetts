@@ -1,13 +1,13 @@
 import aqt.qt
 
 
-from . import component_common
+from .. import component_common
 from . import component_realtime_side
-from . import config_models
-from . import constants
-from . import gui_utils
-from . import logging_utils
-from . import i18n
+from .. import config_models
+from .. import constants
+from .. import gui_utils
+from .. import logging_utils
+from .. import i18n
 logger = logging_utils.get_child_logger(__name__)
 
 

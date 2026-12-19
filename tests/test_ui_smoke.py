@@ -17,8 +17,8 @@ from unittest.mock import MagicMock
 import pytest
 
 from superfreetts_addon import component_about
-from superfreetts_addon import component_presetmappingrules
-from superfreetts_addon import component_realtime_side
+from superfreetts_addon.editor import component_presetmappingrules
+from superfreetts_addon.realtime import component_realtime_side
 from superfreetts_addon import component_services
 from superfreetts_addon import component_settings
 from superfreetts_addon import component_shortcuts

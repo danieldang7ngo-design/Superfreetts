@@ -19,7 +19,7 @@ from superfreetts_addon import config_models
 from superfreetts_addon import constants
 from superfreetts_addon import context
 from superfreetts_addon import errors
-from superfreetts_addon.realtime_manager import RealtimeManager
+from superfreetts_addon.realtime.realtime_manager import RealtimeManager
 
 
 def make_voice(name="English", voice_id="v1"):

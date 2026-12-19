@@ -1,15 +1,15 @@
 import aqt.qt
 
-from . import component_common
+from .. import component_common
 from . import component_realtime_source
-from . import component_voiceselection
-from . import component_text_processing
-from . import config_models
-from . import constants
-from . import errors
-from . import gui_utils
-from . import text_utils
-from . import logging_utils
+from .. import component_voiceselection
+from .. import component_text_processing
+from .. import config_models
+from .. import constants
+from .. import errors
+from .. import gui_utils
+from .. import text_utils
+from .. import logging_utils
 logger = logging_utils.get_child_logger(__name__)
 
 

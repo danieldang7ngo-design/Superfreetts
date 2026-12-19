@@ -13,14 +13,14 @@ from . import constants
 # from . import constants_events removed
 from . import component_batch
 from . import component_workflow
-from . import component_realtime
-from . import component_presetmappingrules
+from .realtime import component_realtime
+from .editor import component_presetmappingrules
 from . import component_services
 from . import component_preferences
 from . import component_settings
 # from . import component_easy removed
 # from . import component_choose_easy_advanced removed
-from . import ttsplayer
+from .realtime import ttsplayer
 from . import logging_utils
 from . import gui_utils
 from . import i18n

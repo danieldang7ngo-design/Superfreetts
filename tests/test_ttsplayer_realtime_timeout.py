@@ -88,7 +88,7 @@ class _RealTTSProcessPlayerBase:
 def _real_ttsplayer_module():
     """
     Swap in a real base class for aqt.tts.TTSProcessPlayer, force
-    superfreetts_addon.ttsplayer to be (re)imported against it, run the
+    superfreetts_addon.realtime.ttsplayer to be (re)imported against it, run the
     test, then restore the original mock attribute so other test files
     that import aqt.tts later in the same session see the same mock
     behavior they did before this file ran.
@@ -102,10 +102,10 @@ def _real_ttsplayer_module():
     original_value = aqt_tts.__dict__.get('TTSProcessPlayer')
 
     aqt_tts.TTSProcessPlayer = _RealTTSProcessPlayerBase
-    if 'superfreetts_addon.ttsplayer' in sys.modules:
-        importlib.reload(sys.modules['superfreetts_addon.ttsplayer'])
+    if 'superfreetts_addon.realtime.ttsplayer' in sys.modules:
+        importlib.reload(sys.modules['superfreetts_addon.realtime.ttsplayer'])
     else:
-        importlib.import_module('superfreetts_addon.ttsplayer')
+        importlib.import_module('superfreetts_addon.realtime.ttsplayer')
 
     yield
 
@@ -113,14 +113,14 @@ def _real_ttsplayer_module():
         aqt_tts.TTSProcessPlayer = original_value
     elif 'TTSProcessPlayer' in aqt_tts.__dict__:
         del aqt_tts.__dict__['TTSProcessPlayer']
-    if 'superfreetts_addon.ttsplayer' in sys.modules:
-        importlib.reload(sys.modules['superfreetts_addon.ttsplayer'])
+    if 'superfreetts_addon.realtime.ttsplayer' in sys.modules:
+        importlib.reload(sys.modules['superfreetts_addon.realtime.ttsplayer'])
 
 
 @pytest.fixture
 def ttsplayer():
     """Provides the freshly-reloaded real module for each test."""
-    return sys.modules['superfreetts_addon.ttsplayer']
+    return sys.modules['superfreetts_addon.realtime.ttsplayer']
 
 
 class _DummyTTSTag:

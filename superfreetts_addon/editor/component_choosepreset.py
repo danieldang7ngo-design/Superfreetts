@@ -2,11 +2,11 @@ import aqt.qt
 
 from typing import List, Optional
 
-from . import component_common
-from . import config_models
-from . import constants
-from . import component_batch
-from . import gui_utils
+from .. import component_common
+from .. import config_models
+from .. import constants
+from .. import component_batch
+from .. import gui_utils
 
 
 class ComponentChoosePreset(component_common.ComponentBase):

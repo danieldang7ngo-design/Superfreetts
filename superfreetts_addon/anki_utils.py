@@ -8,7 +8,7 @@ import anki.sound
 import anki.collection
 import aqt.qt
 from typing import List
-from . import constants    
+from . import constants
 # from . import constants_events removed
 from . import config_models
 from . import errors

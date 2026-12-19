@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.join(addon_dir, "external"))
 
 from unittest.mock import MagicMock
 
-from superfreetts_addon.realtime_manager import RealtimeManager
+from superfreetts_addon.realtime.realtime_manager import RealtimeManager
 
 
 def make_rm():

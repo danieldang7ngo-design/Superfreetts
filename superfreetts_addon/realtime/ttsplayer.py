@@ -15,9 +15,9 @@ import aqt.tts
 import anki
 import anki.utils
 
-from . import constants
-from . import languages
-from . import logging_utils
+from .. import constants
+from .. import languages
+from .. import logging_utils
 logger = logging_utils.get_child_logger(__name__)
 
 # Root cause 2.2 (see superfreetts_macos_crash_fix_plan.md, section 2.2 /

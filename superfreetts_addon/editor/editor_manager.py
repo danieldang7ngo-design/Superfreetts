@@ -22,13 +22,13 @@ from typing import Any, Optional
 import aqt
 import aqt.addcards
 
-from . import constants
-from . import config_models
-from . import errors
-from . import context
+from .. import constants
+from .. import config_models
+from .. import errors
+from .. import context
 from . import preset_rules_status
-from . import i18n
-from . import logging_utils
+from .. import i18n
+from .. import logging_utils
 
 logger = logging_utils.get_child_logger(__name__)
 
