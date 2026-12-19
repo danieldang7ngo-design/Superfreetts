@@ -10,7 +10,7 @@ select = ["E9", "F821", "F811", "F401", "F541", "F841"]
 
 [tool.coverage.run]
 source = ["superfreetts_addon"]
-omit = ["external/*", "tests/*"]
+omit = ["external/*", "tests/**"]
 
 [tool.coverage.report]
 exclude_lines = [
