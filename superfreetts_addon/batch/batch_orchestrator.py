@@ -17,8 +17,8 @@ from typing import List, Dict, Tuple, Any, Optional
 
 from .. import constants
 from ..config import config_models
-from .. import errors
-from .. import context
+from ..core import errors
+from ..core import context
 from ..audio import audio_file_store
 from . import batch_progress_ui
 from .. import system_utils
@@ -28,7 +28,7 @@ from . import source_text_resolver
 from .. import batch_executor
 from .. import batch_constants
 from ..engines import engine_registry
-from .. import text_utils
+from ..core import text_utils
 from .. import edgetts_metrics
 from ..audio import edgetts_pacer
 

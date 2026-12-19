@@ -6,8 +6,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 import requests
 
-from superfreetts_addon import errors
-from superfreetts_addon import http_utils
+from superfreetts_addon.core import errors
+from superfreetts_addon.core import http_utils
 
 
 @pytest.mark.unit

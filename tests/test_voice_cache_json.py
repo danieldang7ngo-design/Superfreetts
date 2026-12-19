@@ -8,9 +8,9 @@ import time
 import pytest
 
 from superfreetts_addon import constants
-from superfreetts_addon import languages
-from superfreetts_addon import voice
-from superfreetts_addon.voice_cache import CACHE_SUFFIX, VoiceListCache
+from superfreetts_addon.core import languages
+from superfreetts_addon.core import voice
+from superfreetts_addon.core.voice_cache import CACHE_SUFFIX, VoiceListCache
 
 
 def _sample_voice():

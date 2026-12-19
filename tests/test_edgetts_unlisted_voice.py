@@ -9,10 +9,10 @@ the service before giving up.
 import pytest
 
 from superfreetts_addon import constants
-from superfreetts_addon import errors
+from superfreetts_addon.core import errors
 from superfreetts_addon import servicemanager as servicemanager_module
-from superfreetts_addon import voice as voice_module
-from superfreetts_addon.languages import AudioLanguage
+from superfreetts_addon.core import voice as voice_module
+from superfreetts_addon.core.languages import AudioLanguage
 from superfreetts_addon.services import service_edgetts
 
 EDGE = "EdgeTTS"

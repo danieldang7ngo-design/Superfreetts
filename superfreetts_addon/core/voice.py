@@ -7,9 +7,9 @@ import functools
 import json
 from typing import Dict, Any, List, Union
 
-from . import constants
+from .. import constants
 from . import languages
-from . import i18n
+from .. import i18n
 
 class VoiceBase(abc.ABC):
     """

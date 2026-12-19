@@ -2,9 +2,9 @@ import aqt.qt
 import html
 
 from .. import constants
-from .. import component_common
+from ..ui import component_common
 from ..config import config_models
-from .. import text_utils
+from ..core import text_utils
 from .. import logging_utils
 from .. import i18n
 logger = logging_utils.get_child_logger(__name__)

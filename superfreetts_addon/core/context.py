@@ -1,6 +1,6 @@
 import uuid
 
-from . import constants
+from .. import constants
 
 class AudioRequestContext():
     def __init__(self, audio_request_reason: constants.AudioRequestReason):

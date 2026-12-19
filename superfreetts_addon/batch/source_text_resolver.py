@@ -2,9 +2,9 @@ import json
 
 from ..config import config_models
 from .. import constants
-from .. import errors
+from ..core import errors
 from .. import i18n
-from .. import text_utils
+from ..core import text_utils
 
 
 def get_field_values(note):

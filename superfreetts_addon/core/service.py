@@ -1,9 +1,9 @@
 import abc
 import typing
 
-from . import constants
+from .. import constants
 from . import voice as voice_module
-from . import logging_utils
+from .. import logging_utils
 
 logger = logging_utils.get_child_logger(__name__)
 
@@ -88,7 +88,7 @@ class ServiceBase(abc.ABC):
         The import is intentionally lazy: the legacy voicelist module is large
         and is not needed by any bundled free service at startup.
         """
-        from .services import voicelist
+        from ..services import voicelist
 
         voice_list = getattr(voicelist, 'VOICE_LIST', None)
         if voice_list is None:

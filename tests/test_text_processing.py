@@ -10,7 +10,8 @@ sys.path.insert(0, addon_dir)
 sys.path.insert(0, os.path.join(addon_dir, "external"))
 
 from superfreetts_addon.config import config_models
-from superfreetts_addon import constants, text_utils
+from superfreetts_addon import constants
+from superfreetts_addon.core import text_utils
 
 
 def make_text_processing(**overrides):

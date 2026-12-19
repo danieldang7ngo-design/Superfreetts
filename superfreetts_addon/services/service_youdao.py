@@ -1,12 +1,12 @@
 import requests
 
-from .. import voice
-from .. import service
-from .. import errors
+from ..core import voice
+from ..core import service
+from ..core import errors
 from .. import constants
-from .. import languages
+from ..core import languages
 from .. import logging_utils
-from .. import http_utils
+from ..core import http_utils
 
 logger = logging_utils.get_child_logger(__name__)
 

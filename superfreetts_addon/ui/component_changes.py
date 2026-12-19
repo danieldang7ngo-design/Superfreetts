@@ -2,9 +2,9 @@ import aqt.qt
 
 from . import component_common
 from . import component_release_notes
-from . import constants
-from . import i18n
-from . import release_notes
+from .. import constants
+from .. import i18n
+from .. import release_notes
 
 
 class ChangesPage(component_common.ConfigComponentBase):

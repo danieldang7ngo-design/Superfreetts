@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(addon_dir, "external"))
 
 from superfreetts_addon.audio import audio_file_store
 from superfreetts_addon.config import config_models
-from superfreetts_addon import options, voice
+from superfreetts_addon.core import options, voice
 
 
 class MockAnkiUtils:

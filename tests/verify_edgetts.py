@@ -86,8 +86,8 @@ def check_voice_list():
 def check_audio_generation():
     try:
         from superfreetts_addon import constants
-        from superfreetts_addon import languages
-        from superfreetts_addon import voice
+        from superfreetts_addon.core import languages
+        from superfreetts_addon.core import voice
         from superfreetts_addon.services.service_edgetts import EdgeTTS
 
         svc = EdgeTTS()
@@ -124,7 +124,7 @@ def check_sequence_selection():
     try:
         from superfreetts_addon.config import config_models
         from superfreetts_addon import constants
-        from superfreetts_addon import voice
+        from superfreetts_addon.core import voice
         from superfreetts_addon.superfreetts import SuperFreeTTS
 
         selection = config_models.VoiceSelectionSequence()

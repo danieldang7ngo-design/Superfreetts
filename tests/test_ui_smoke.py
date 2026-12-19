@@ -16,22 +16,22 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from superfreetts_addon import component_about
+from superfreetts_addon.ui import component_about
 from superfreetts_addon.editor import component_presetmappingrules
 from superfreetts_addon.realtime import component_realtime_side
 from superfreetts_addon.engines import component_services
-from superfreetts_addon import component_settings
-from superfreetts_addon import component_shortcuts
+from superfreetts_addon.ui import component_settings
+from superfreetts_addon.ui import component_shortcuts
 from superfreetts_addon.batch import component_source
 from superfreetts_addon.batch import component_target
 from superfreetts_addon.batch import component_text_processing
-from superfreetts_addon import component_voiceselection
+from superfreetts_addon.ui import component_voiceselection
 from superfreetts_addon.config import config_models
 from superfreetts_addon import constants
 from superfreetts_addon import i18n
 from superfreetts_addon import version
-from superfreetts_addon.languages import AudioLanguage
-from superfreetts_addon.voice import TtsVoice_v3
+from superfreetts_addon.core.languages import AudioLanguage
+from superfreetts_addon.core.voice import TtsVoice_v3
 
 from . import qt_stub
 

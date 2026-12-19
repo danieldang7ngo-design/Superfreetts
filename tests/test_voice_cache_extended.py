@@ -9,10 +9,10 @@ from unittest.mock import MagicMock
 import pytest
 
 from superfreetts_addon import constants
-from superfreetts_addon import languages
-from superfreetts_addon import voice
-from superfreetts_addon import voice_cache
-from superfreetts_addon.voice_cache import DeltaCache, VoiceListCache
+from superfreetts_addon.core import languages
+from superfreetts_addon.core import voice
+from superfreetts_addon.core import voice_cache
+from superfreetts_addon.core.voice_cache import DeltaCache, VoiceListCache
 
 
 def _sample_voice(name="Alice"):

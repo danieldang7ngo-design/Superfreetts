@@ -13,7 +13,8 @@ addon_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, addon_dir)
 sys.path.insert(0, os.path.join(addon_dir, "external"))
 
-from superfreetts_addon import batch_constants, batch_executor, languages
+from superfreetts_addon import batch_constants, batch_executor
+from superfreetts_addon.core import languages
 from superfreetts_addon.services import service_supertonic, supertonic_runner
 
 

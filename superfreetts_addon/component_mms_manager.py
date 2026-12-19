@@ -4,12 +4,12 @@ from aqt import mw
 from aqt.qt import *
 from . import i18n
 from . import gui_utils
-from .downloader import TurboDownloader
+from .core.downloader import TurboDownloader
 from .engines.mms_engine_manager import MmsEngineManager
 from . import constants
 from . import logging_utils
 from . import system_utils
-from .download_sources import MMS_BASE_URL
+from .core.download_sources import MMS_BASE_URL
 
 logger = logging_utils.get_child_logger(__name__)
 

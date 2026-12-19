@@ -28,7 +28,7 @@ from superfreetts_addon import constants, servicemanager
 
 _SERVICE_TEMPLATE = """
 from superfreetts_addon import constants
-from superfreetts_addon import service
+from superfreetts_addon.core import service
 
 
 class {class_name}(service.ServiceBase):

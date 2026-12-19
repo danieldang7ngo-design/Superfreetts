@@ -9,7 +9,8 @@ import inspect
 
 import pytest
 
-from superfreetts_addon import gui_theme, gui_utils
+from superfreetts_addon.ui import gui_theme
+from superfreetts_addon import gui_utils
 
 
 THEME_TABLES = ["_SERVICES_TOKENS", "_THEME_METRICS", "_THEME_TOKENS", "_VIBRANT_PASTELS"]

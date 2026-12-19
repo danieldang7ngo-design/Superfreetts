@@ -20,13 +20,13 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from superfreetts_addon import component_voiceselection
+from superfreetts_addon.ui import component_voiceselection
 from superfreetts_addon.config import config_models
 from superfreetts_addon import constants
-from superfreetts_addon import errors
+from superfreetts_addon.core import errors
 from superfreetts_addon import i18n
-from superfreetts_addon.languages import AudioLanguage
-from superfreetts_addon.voice import TtsVoice_v3, TtsVoiceId_v3, voice_str
+from superfreetts_addon.core.languages import AudioLanguage
+from superfreetts_addon.core.voice import TtsVoice_v3, TtsVoiceId_v3, voice_str
 
 from . import qt_stub
 

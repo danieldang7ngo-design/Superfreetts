@@ -22,10 +22,10 @@ try:
 except ImportError:
     theme_manager = None
 
-from . import constants
-from . import i18n
-from . import logging_utils
-from . import version
+from .. import constants
+from .. import i18n
+from .. import logging_utils
+from .. import version
 
 logger = logging_utils.get_child_logger(__name__)
 

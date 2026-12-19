@@ -1,7 +1,7 @@
 from .. import constants
 from ..config import config_models
 from .. import logging_utils
-from .. import errors
+from ..core import errors
 from .. import i18n
 logger = logging_utils.get_child_logger(__name__)
 

@@ -2,13 +2,13 @@
 
 import pytest
 
-from superfreetts_addon import component_about
-from superfreetts_addon import component_changes
-from superfreetts_addon import component_donation
-from superfreetts_addon import component_preferences
+from superfreetts_addon.ui import component_about
+from superfreetts_addon.ui import component_changes
+from superfreetts_addon.ui import component_donation
+from superfreetts_addon.ui import component_preferences
 from superfreetts_addon.engines import component_services
-from superfreetts_addon import component_settings
-from superfreetts_addon import component_usage
+from superfreetts_addon.ui import component_settings
+from superfreetts_addon.ui import component_usage
 from superfreetts_addon import i18n
 
 

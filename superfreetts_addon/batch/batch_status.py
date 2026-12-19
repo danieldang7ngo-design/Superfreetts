@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import List, Dict, Optional, Any
 
 from .. import constants
-from .. import errors
+from ..core import errors
 from . import batch_progress_ui
 from .. import logging_utils
 logger = logging_utils.get_child_logger(__name__)

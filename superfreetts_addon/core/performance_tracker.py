@@ -10,7 +10,7 @@ import time
 from typing import Dict, List, Optional
 from dataclasses import dataclass
 
-from . import logging_utils
+from .. import logging_utils
 
 logger = logging_utils.get_child_logger(__name__)
 

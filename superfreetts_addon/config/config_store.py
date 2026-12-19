@@ -24,8 +24,8 @@ from typing import Any, Dict, List, Optional
 
 from .. import constants
 from . import config_models
-from .. import errors
-from .. import voice as voice_module
+from ..core import errors
+from ..core import voice as voice_module
 from .. import logging_utils
 from .. import i18n
 from .. import gui_utils

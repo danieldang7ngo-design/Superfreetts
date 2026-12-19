@@ -1,5 +1,6 @@
 import pytest
-from superfreetts_addon import text_utils, constants
+from superfreetts_addon.core import text_utils
+from superfreetts_addon import constants
 from superfreetts_addon.config import config_models
 
 @pytest.mark.unit

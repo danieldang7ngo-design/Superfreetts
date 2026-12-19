@@ -7,7 +7,7 @@ the unused ResourceMonitor class have been removed.
 import os
 import platform
 
-from . import logging_utils
+from .. import logging_utils
 logger = logging_utils.get_child_logger(__name__)
 
 # The most recent successful process-RSS source, exposed for diagnostics.

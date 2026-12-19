@@ -12,8 +12,8 @@ mock_anki.mock_all()
 
 from superfreetts_addon.services.service_edgetts import EdgeTTS
 from superfreetts_addon import constants
-from superfreetts_addon import languages
-from superfreetts_addon import voice
+from superfreetts_addon.core import languages
+from superfreetts_addon.core import voice
 from superfreetts_addon import batch_constants
 
 VI_BASES = [

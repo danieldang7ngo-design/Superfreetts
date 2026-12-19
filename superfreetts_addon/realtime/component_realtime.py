@@ -1,7 +1,7 @@
 import aqt.qt
 
 
-from .. import component_common
+from ..ui import component_common
 from . import component_realtime_side
 from ..config import config_models
 from .. import constants

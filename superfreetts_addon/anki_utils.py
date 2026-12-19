@@ -11,9 +11,9 @@ from typing import List
 from . import constants
 # from . import constants_events removed
 from .config import config_models
-from . import errors
+from .core import errors
 from . import i18n
-from . import stats
+from .core import stats
 
 from . import logging_utils
 logger = logging_utils.get_child_logger(__name__)

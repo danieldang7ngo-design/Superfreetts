@@ -20,18 +20,18 @@ Otherwise AGENTS.md covers 90% of tasks.
 | `__init__.py` | Entry point. Anki loads this first. |
 | `superfreetts_addon/__init__.py` | Starts the `SuperFreeTTS` class. |
 | `superfreetts_addon/superfreetts.py` | Central facade. Wires config, audio, batch, realtime, editor modules. |
-| `superfreetts_addon/batch_orchestrator.py` | Batch pipeline: prepare → dedup → generate → save. |
+| `superfreetts_addon/batch/batch_orchestrator.py` | Batch pipeline: prepare → dedup → generate → save. |
 | `superfreetts_addon/batch_executor.py` | `MultiEngineExecutor` — per-engine thread pools. |
 | `superfreetts_addon/servicemanager.py` | Lazy-loads TTS engines (keeps Anki startup fast). |
-| `superfreetts_addon/audio_generator.py` | Single-note audio generation, voice fallback logic. |
-| `superfreetts_addon/audio_file_store.py` | Disk cache, content-addressed by SHA-224 hash. |
-| `superfreetts_addon/realtime_manager.py` | `{{tts ...}}` tag handling for live review playback. |
-| `superfreetts_addon/editor_manager.py` | TTS actions inside the note editor. |
-| `superfreetts_addon/config_store.py` + `config_models.py` | Config read/write, migrations, data shape. |
-| `superfreetts_addon/download_sources.py` | Pinned engine/model URLs, sizes and SHA-256/MD5 fingerprints. |
-| `superfreetts_addon/http_utils.py` | Shared HTTP timeout and `AudioNotFoundError` mapping. |
+| `superfreetts_addon/audio/audio_generator.py` | Single-note audio generation, voice fallback logic. |
+| `superfreetts_addon/audio/audio_file_store.py` | Disk cache, content-addressed by SHA-224 hash. |
+| `superfreetts_addon/realtime/realtime_manager.py` | `{{tts ...}}` tag handling for live review playback. |
+| `superfreetts_addon/editor/editor_manager.py` | TTS actions inside the note editor. |
+| `superfreetts_addon/config/config_store.py` + `config/config_models.py` | Config read/write, migrations, data shape. |
+| `superfreetts_addon/core/download_sources.py` | Pinned engine/model URLs, sizes and SHA-256/MD5 fingerprints. |
+| `superfreetts_addon/core/http_utils.py` | Shared HTTP timeout and `AudioNotFoundError` mapping. |
 | `superfreetts_addon/services/service_*.py` | One file per TTS engine, extends `ServiceBase`. |
-| `superfreetts_addon/gui.py` + `component_*.py` | UI windows (Settings, Batch, Easy Mode, note list). |
+| `superfreetts_addon/ui/gui.py` + `component_*.py` (rải ở `ui/`, `batch/`, `engines/`, `editor/`, `realtime/`) | UI windows (Settings, Batch, Easy Mode, note list). |
 | `superfreetts_addon/i18n.py` + `locales/*.json` | UI text, seven locales with English fallback (see §6). |
 | `external/` | Vendored pure-Python runtime dependencies; versions in `requirements-vendor.txt`. |
 | `scripts/` | Coverage, vendor and package verification helpers. |
@@ -56,7 +56,7 @@ Otherwise AGENTS.md covers 90% of tasks.
    cap, for CPU-bound engines (Piper/Kokoro/MMS) only — fine to use, not EdgeTTS.
    It was removed in 26.12.2 because nothing used it any more.
     4 code points touch worker logic if you ever change it: `batch_constants.py`
-     (`EDGETTS_MAX_WORKERS`), `tts_orchestrator.py` (`build_engine_config()`
+     (`EDGETTS_MAX_WORKERS`), `batch/tts_orchestrator.py` (`build_engine_config()`
      default + clamp at line ~78), `service_edgetts.py` (runtime clamp at line
      ~313), `config.json`.
 5. **No blocking calls on the main thread.** Any slow op (network, file write,
@@ -78,13 +78,13 @@ Otherwise AGENTS.md covers 90% of tasks.
    done. `ServiceManager` auto-discovers every `services/service_*.py`; no manual
    registration.
 4. Local engine (own subprocess pool + install dialog): also add one row to the
-   per-engine tables in `superfreetts_addon/engine_registry.py` (pool, RAM estimate,
+   per-engine tables in `superfreetts_addon/engines/engine_registry.py` (pool, RAM estimate,
    chunk size, `EXPENSIVE_SERVICES`, priority if needed) and one handler/button
-   row in `superfreetts_addon/component_service_setup.py` (`_SETUP_HANDLERS` /
+   row in `superfreetts_addon/engines/component_service_setup.py` (`_SETUP_HANDLERS` /
    `FILE_SETUP_BUTTONS` / `DIRECTORY_SETUP_BUTTONS`) plus its install dialog
    module (`component_*_manager.py` / `component_*_setup.py`).
 5. A new Settings tab is not an engine: add one row to `SETTINGS_TABS` in
-   `component_settings.py`. Full walkthrough with line numbers:
+   `ui/component_settings.py`. Full walkthrough with line numbers:
    `AI_Documents/ARCHITECTURE.md`.
 
 **Change EdgeTTS worker count locally (never in committed source):**
@@ -140,7 +140,7 @@ Batch mode specifically runs 4 phases: Preparing → Deduplicating → Generatin
 - **Easy Mode** — single note, simple flow, for beginners.
 - **Collection Mode** — batch, many notes, checkpoint/resume if Anki crashes mid-run.
 - **Realtime Mode** — no file saved; inserts `{{tts ...}}` tag, plays live during
-  review via `ttsplayer.py` → `RealtimeManager`.
+  review via `realtime/ttsplayer.py` → `RealtimeManager`.
 
 ## 6. i18n
 
@@ -161,7 +161,7 @@ Five keys in Anki's profile config: `configuration` (per-service settings),
 `preferences` (language, format, debug, cache TTL), `presets` (UUID-keyed
 voice configs), `mapping_rules` (deck/note-type → preset), `realtime_config`
 (front/back card playback presets). Schema version tracked as
-`CONFIG_SCHEMA_VERSION = 7`; `config_models.migrate_configuration()` upgrades
+`CONFIG_SCHEMA_VERSION = 7`; `config/config_models.py` (`migrate_configuration()`) upgrades
 old formats on startup.
 
 <!-- headroom:rtk-instructions -->
@@ -191,4 +191,4 @@ the calling method returns. An unmerged entry blocks all other undoable
 collection ops (Batch, Workflow, everything) until Anki restarts. If you
 add a new `.failure(...)` handler to any `QueryOp` between an open undo
 entry and its merge, that handler must merge the entry first. See
-`component_batch_preview.py`, `_apply_chunk_failed`, for the pattern.
+`batch/component_batch_preview.py`, `_apply_chunk_failed`, for the pattern.

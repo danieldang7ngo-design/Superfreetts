@@ -13,9 +13,9 @@ sys.path.insert(0, addon_dir)
 
 from superfreetts_addon.config import config_models
 from superfreetts_addon import constants
-from superfreetts_addon import errors
+from superfreetts_addon.core import errors
 from superfreetts_addon.config import config_store
-from superfreetts_addon import voice as voice_module
+from superfreetts_addon.core import voice as voice_module
 from tests.conftest import MockAnkiUtils
 
 
@@ -284,7 +284,7 @@ class TestConfigSerializationAndMigration:
 
     def test_preset_crud_operations(self, mock_anki_utils, mock_service_manager):
         from superfreetts_addon.superfreetts import SuperFreeTTS
-        from superfreetts_addon import voice as voice_module
+        from superfreetts_addon.core import voice as voice_module
         from unittest.mock import patch
 
         # Create SuperFreeTTS app instance
@@ -332,7 +332,7 @@ class TestConfigSerializationAndMigration:
         Python 3.14 because the bundled databind/typeapi could not read dataclass
         annotations, so voice_ids were persisted as empty dicts and every voice
         was dropped when the preset was reloaded."""
-        from superfreetts_addon import errors as errors_module
+        from superfreetts_addon.core import errors as errors_module
 
         class FakeServiceManager:
             voices = [
@@ -396,7 +396,7 @@ class TestConfigSerializationAndMigration:
 
     def test_preset_roundtrip_random_and_priority_modes_preserve_voices(self):
         """Random/priority voice modes must also survive a save -> load round trip."""
-        from superfreetts_addon import errors as errors_module
+        from superfreetts_addon.core import errors as errors_module
 
         class FakeServiceManager:
             voices = [

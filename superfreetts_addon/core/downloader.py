@@ -7,7 +7,7 @@ import urllib.request
 from urllib.parse import urlparse
 import shutil
 from typing import Callable, Optional
-from . import logging_utils
+from .. import logging_utils
 from . import http_utils
 
 logger = logging_utils.get_child_logger(__name__)

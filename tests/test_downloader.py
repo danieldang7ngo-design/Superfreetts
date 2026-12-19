@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from superfreetts_addon.downloader import TurboDownloader
+from superfreetts_addon.core.downloader import TurboDownloader
 
 
 PAYLOAD = (b"SuperFreeTTS-download-test-" * 500)

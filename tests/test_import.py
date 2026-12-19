@@ -6,7 +6,7 @@ def test_imports(anki_mock):
     from superfreetts_addon.services import service_edgetts
     from superfreetts_addon import superfreetts
     from superfreetts_addon.config import config_models
-    from superfreetts_addon import text_utils
+    from superfreetts_addon.core import text_utils
     from superfreetts_addon.audio import audio_file_store
     from superfreetts_addon.batch import source_text_resolver
     from superfreetts_addon import servicemanager

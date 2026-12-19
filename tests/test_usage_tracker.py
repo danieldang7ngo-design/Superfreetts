@@ -11,8 +11,8 @@ import time
 import pytest
 
 from superfreetts_addon import constants
-from superfreetts_addon import context
-from superfreetts_addon import usage_tracker
+from superfreetts_addon.core import context
+from superfreetts_addon.core import usage_tracker
 
 
 @pytest.fixture

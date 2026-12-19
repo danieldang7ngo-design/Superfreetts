@@ -12,12 +12,12 @@ from . import component_about
 from . import component_changes
 from . import component_donation
 from . import component_preferences
-from .engines import component_services
+from ..engines import component_services
 from . import component_usage
-from .config import config_models
-from . import gui_utils
-from . import i18n
-from . import logging_utils
+from ..config import config_models
+from .. import gui_utils
+from .. import i18n
+from .. import logging_utils
 
 logger = logging_utils.get_child_logger(__name__)
 
@@ -118,7 +118,7 @@ class SettingsDialog(aqt.qt.QDialog):
         aqt.qt.QTimer.singleShot(0, self._deferred_snapshot)
 
     def _get_stylesheet(self):
-        from . import gui_utils
+        from .. import gui_utils
         return gui_utils.get_dynamic_stylesheet()
 
     def refresh_stylesheet(self):

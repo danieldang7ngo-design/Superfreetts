@@ -24,8 +24,8 @@ import aqt.addcards
 
 from .. import constants
 from ..config import config_models
-from .. import errors
-from .. import context
+from ..core import errors
+from ..core import context
 from . import preset_rules_status
 from .. import i18n
 from .. import logging_utils

@@ -5,9 +5,9 @@ import aqt.qt
 
 from . import version
 from . import constants
-from . import errors
+from .core import errors
 
-from .gui_theme import (  # noqa: F401 - re-exported so callers and tests keep using gui_utils
+from .ui.gui_theme import (  # noqa: F401 - re-exported so callers and tests keep using gui_utils
     _PASTEL_CHIP_TEMPLATE,
     _SERVICES_TOKENS,
     _THEME_METRICS,

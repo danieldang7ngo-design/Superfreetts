@@ -4,10 +4,10 @@ from typing import Any
 from . import component_common
 from . import component_shortcuts
 from . import component_troubleshooting
-from .config import config_models
-from . import gui_utils
-from . import logging_utils
-from . import i18n
+from ..config import config_models
+from .. import gui_utils
+from .. import logging_utils
+from .. import i18n
 
 logger = logging_utils.get_child_logger(__name__)
 

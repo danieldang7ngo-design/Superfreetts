@@ -1,5 +1,5 @@
 from superfreetts_addon import constants
-from superfreetts_addon import service
+from superfreetts_addon.core import service
 
 
 class _DummyService(service.ServiceBase):

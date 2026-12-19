@@ -9,10 +9,10 @@ from typing import List
 from . import i18n
 from . import logging_utils
 from . import gui_utils
-from . import http_utils
+from .core import http_utils
 from . import system_utils
-from .downloader import TurboDownloader
-from .download_sources import (
+from .core.downloader import TurboDownloader
+from .core.download_sources import (
     PIPER_HF_BASE_URL,
     PIPER_VOICES_JSON_SHA256,
     PIPER_VOICES_JSON_URL,

@@ -17,9 +17,9 @@ sys.path.insert(0, addon_dir)
 sys.path.insert(0, os.path.join(addon_dir, "external"))
 
 from superfreetts_addon import constants
-from superfreetts_addon import errors
-from superfreetts_addon import languages
-from superfreetts_addon import voice as voice_module
+from superfreetts_addon.core import errors
+from superfreetts_addon.core import languages
+from superfreetts_addon.core import voice as voice_module
 from superfreetts_addon.services import service_piper
 
 

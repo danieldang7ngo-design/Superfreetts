@@ -2,11 +2,11 @@ import os
 import json
 from typing import List, Optional
 
-from .. import voice as voice_module
-from .. import service
-from .. import errors
+from ..core import voice as voice_module
+from ..core import service
+from ..core import errors
 from .. import constants
-from .. import languages
+from ..core import languages
 from ..audio import audio_transcode
 from .. import logging_utils
 

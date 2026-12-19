@@ -16,13 +16,13 @@ import aqt.operations
 import aqt.qt
 
 from . import constants
-from . import options
-from . import voice as voice_module
-from . import errors
+from .core import options
+from .core import voice as voice_module
+from .core import errors
 from .config import config_models
 from . import batch_executor
 from . import logging_utils
-from . import gui
+from .ui import gui
 from . import gui_utils
 from . import i18n
 from .audio import audio_file_store
@@ -33,7 +33,7 @@ from .realtime import realtime_manager as realtime_manager_module
 from .batch import batch_orchestrator as batch_orchestrator_module
 from .audio import audio_generator as audio_generator_module
 from .editor import editor_manager as editor_manager_module
-from . import usage_tracker
+from .core import usage_tracker
 logger = logging_utils.get_child_logger(__name__)
 
 

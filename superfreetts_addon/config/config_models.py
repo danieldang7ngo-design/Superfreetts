@@ -6,9 +6,9 @@ from typing import List, Optional, Any
 
 from .. import constants
 # from . import constants_events removed
-from .. import stats
-from .. import voice
-from .. import errors
+from ..core import stats
+from ..core import voice
+from ..core import errors
 from .. import logging_utils
 logger = logging_utils.get_child_logger(__name__)
 

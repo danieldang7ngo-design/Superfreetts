@@ -1,6 +1,6 @@
 import aqt.qt
 
-from .. import component_common
+from ..ui import component_common
 from ..config import config_models
 from .. import constants
 from .. import logging_utils

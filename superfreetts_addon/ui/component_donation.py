@@ -1,8 +1,8 @@
 import aqt.qt
 from . import component_common
-from . import i18n
-from . import logging_utils
-from . import gui_utils
+from .. import i18n
+from .. import logging_utils
+from .. import gui_utils
 
 logger = logging_utils.get_child_logger(__name__)
 

@@ -2,7 +2,7 @@ import aqt.qt
 
 from typing import List, Optional
 
-from .. import component_common
+from ..ui import component_common
 from ..config import config_models
 from .. import constants
 from ..batch import component_batch

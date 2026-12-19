@@ -12,7 +12,7 @@ import pytest
 from unittest.mock import MagicMock, patch
 
 from superfreetts_addon.servicemanager import ServiceManager
-from superfreetts_addon.service import ServiceBase
+from superfreetts_addon.core.service import ServiceBase
 from superfreetts_addon import constants
 
 

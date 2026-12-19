@@ -1,6 +1,6 @@
 import aqt.qt
 
-from .. import component_common
+from ..ui import component_common
 from . import component_mappingrule
 from . import component_choosepreset
 from ..config import config_models

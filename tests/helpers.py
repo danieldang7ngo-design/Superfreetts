@@ -1,10 +1,10 @@
 import os
 import tempfile
 import shutil
-from superfreetts_addon.service import ServiceBase
-from superfreetts_addon.voice import TtsVoice_v3
+from superfreetts_addon.core.service import ServiceBase
+from superfreetts_addon.core.voice import TtsVoice_v3
 from superfreetts_addon import constants
-from superfreetts_addon.languages import AudioLanguage, Language
+from superfreetts_addon.core.languages import AudioLanguage, Language
 
 class FakeService(ServiceBase):
     def __init__(self):

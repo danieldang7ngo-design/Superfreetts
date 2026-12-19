@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 import pytest
 
-from superfreetts_addon import resource_manager
+from superfreetts_addon.core import resource_manager
 
 # _linux_current_rss_mb needs os.sysconf() for the page size, and the peak-only
 # fallback imports the POSIX-only ``resource`` module.  Neither API exists on

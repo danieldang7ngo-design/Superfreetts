@@ -11,7 +11,7 @@ from __future__ import annotations
 import requests
 
 from . import errors
-from . import logging_utils
+from .. import logging_utils
 
 logger = logging_utils.get_child_logger(__name__)
 

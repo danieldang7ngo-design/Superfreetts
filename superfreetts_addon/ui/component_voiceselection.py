@@ -1,17 +1,17 @@
 import aqt.qt
 import copy
 
-from . import constants
-from . import options
+from .. import constants
+from ..core import options
 from . import component_common
-from .config import config_models
-from . import gui_utils
-from . import errors
-from . import voice as voice_module
+from ..config import config_models
+from .. import gui_utils
+from ..core import errors
+from ..core import voice as voice_module
 # from . import constants_events removed
-from . import stats
-from . import logging_utils
-from . import i18n
+from ..core import stats
+from .. import logging_utils
+from .. import i18n
 logger = logging_utils.get_child_logger(__name__)
 
 sc = stats.StatsContext(stats.EventContext.voice_selection)

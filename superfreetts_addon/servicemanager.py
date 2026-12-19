@@ -6,13 +6,13 @@ import typing
 import functools
 
 
-from . import voice as voice_module
-from . import service
-from . import errors
+from .core import voice as voice_module
+from .core import service
+from .core import errors
 from . import constants
 # from . import constants_events removed
 from . import logging_utils
-from . import voice_cache
+from .core import voice_cache
 from .engines import engine_registry
 logger = logging_utils.get_child_logger(__name__)
 

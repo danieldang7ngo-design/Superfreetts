@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(addon_dir, "external"))
 
 from superfreetts_addon.batch import component_workflow as cw
 from superfreetts_addon.config import config_models
-from superfreetts_addon import errors
+from superfreetts_addon.core import errors
 
 USER_ROLE = cw.aqt.qt.Qt.ItemDataRole.UserRole
 

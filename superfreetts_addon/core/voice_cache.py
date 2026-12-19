@@ -16,9 +16,9 @@ import gzip
 from typing import List, Dict, Optional, Any
 from pathlib import Path
 
-from . import constants
+from .. import constants
 from . import languages
-from . import logging_utils
+from .. import logging_utils
 from . import voice as voice_module
 
 logger = logging_utils.get_child_logger(__name__)

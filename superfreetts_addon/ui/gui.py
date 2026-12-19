@@ -9,21 +9,21 @@ import anki.hooks  # noqa: F401 - kept for Anki hook registration side effects
 
 
 # addon imports
-from . import constants
+from .. import constants
 # from . import constants_events removed
-from .batch import component_batch
-from .batch import component_workflow
-from .realtime import component_realtime
-from .editor import component_presetmappingrules
-from .engines import component_services
+from ..batch import component_batch
+from ..batch import component_workflow
+from ..realtime import component_realtime
+from ..editor import component_presetmappingrules
+from ..engines import component_services
 from . import component_preferences
 from . import component_settings
 # from . import component_easy removed
 # from . import component_choose_easy_advanced removed
-from .realtime import ttsplayer
-from . import logging_utils
-from . import gui_utils
-from . import i18n
+from ..realtime import ttsplayer
+from .. import logging_utils
+from .. import gui_utils
+from .. import i18n
 logger = logging_utils.get_child_logger(__name__)
 
 

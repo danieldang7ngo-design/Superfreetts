@@ -19,7 +19,7 @@ CRITICAL_MODULES = {
     "superfreetts_addon/batch_executor.py": 70.0,
     "superfreetts_addon/batch/component_text_processing.py": 70.0,
     "superfreetts_addon/audio/audio_file_store.py": 70.0,
-    "superfreetts_addon/voice_cache.py": 70.0,
+    "superfreetts_addon/core/voice_cache.py": 70.0,
 }
 
 

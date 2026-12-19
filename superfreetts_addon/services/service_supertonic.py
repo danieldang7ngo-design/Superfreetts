@@ -5,12 +5,12 @@ import re
 from typing import List, Optional
 
 from .. import constants
-from .. import errors
-from .. import languages
+from ..core import errors
+from ..core import languages
 from ..audio import audio_transcode
 from .. import logging_utils
-from .. import service
-from .. import voice as voice_module
+from ..core import service
+from ..core import voice as voice_module
 from .service_mms import (
     EngineBusyError,
     IpcTimeoutError,

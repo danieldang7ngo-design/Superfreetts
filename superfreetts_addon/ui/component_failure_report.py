@@ -2,10 +2,10 @@ import aqt.qt
 
 from typing import Any, List
 
-from .batch import batch_status
-from . import constants
-from . import gui_utils
-from . import i18n
+from ..batch import batch_status
+from .. import constants
+from .. import gui_utils
+from .. import i18n
 
 
 class FailureReportDialog(aqt.qt.QDialog):

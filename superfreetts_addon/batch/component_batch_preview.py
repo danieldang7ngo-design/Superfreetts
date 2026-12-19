@@ -7,15 +7,15 @@ from typing import Callable, Optional, List, Any
 from datetime import timedelta, datetime
 
 from .. import constants
-from .. import component_common
+from ..ui import component_common
 from ..config import config_models
 from . import batch_status
 from . import batch_progress_ui
-from .. import component_failure_report
+from ..ui import component_failure_report
 from .. import batch_executor
 from .. import logging_utils
 from .. import i18n
-from .. import backup_guard
+from ..core import backup_guard
 logger = logging_utils.get_child_logger(__name__)
 
 class TableRepaintTimer():

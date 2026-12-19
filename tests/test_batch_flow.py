@@ -16,9 +16,9 @@ from superfreetts_addon.batch_executor import (
     reset_multi_engine_executor,
 )
 from superfreetts_addon import batch_constants
-from superfreetts_addon.voice import TtsVoice_v3, TtsVoiceId_v3
+from superfreetts_addon.core.voice import TtsVoice_v3, TtsVoiceId_v3
 from superfreetts_addon import constants
-from superfreetts_addon.languages import AudioLanguage
+from superfreetts_addon.core.languages import AudioLanguage
 
 
 # ─────────────────────────────────────────────────────────────

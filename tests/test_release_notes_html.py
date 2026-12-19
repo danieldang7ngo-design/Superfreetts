@@ -1,4 +1,5 @@
-from superfreetts_addon import component_changes, component_release_notes, release_notes
+from superfreetts_addon.ui import component_changes, component_release_notes
+from superfreetts_addon import release_notes
 
 
 def test_build_release_notes_html_escapes_and_falls_back_to_english():

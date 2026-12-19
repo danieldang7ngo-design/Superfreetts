@@ -1,8 +1,8 @@
 import re
 from typing import List, Any
 
-from .. import errors
-from .. import text_utils
+from ..core import errors
+from ..core import text_utils
 from .. import constants
 from .. import logging_utils
 

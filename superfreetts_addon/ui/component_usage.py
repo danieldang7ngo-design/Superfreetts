@@ -13,10 +13,10 @@ No reset button, no telemetry — everything stays on the local machine.
 import aqt.qt
 
 from . import component_common
-from . import constants
-from . import gui_utils
-from . import i18n
-from . import logging_utils
+from .. import constants
+from .. import gui_utils
+from .. import i18n
+from .. import logging_utils
 
 logger = logging_utils.get_child_logger(__name__)
 

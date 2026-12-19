@@ -1,10 +1,10 @@
 import aqt.qt
 
-from .. import component_common
+from ..ui import component_common
 from ..batch import component_batch
 from ..config import config_models
 from .. import constants
-from .. import errors
+from ..core import errors
 from .. import logging_utils
 logger = logging_utils.get_child_logger(__name__)
 

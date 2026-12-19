@@ -65,7 +65,7 @@ else:
     # get or create user_uuid
     from .config import config_models
     from . import constants
-    from . import backup_guard
+    from .core import backup_guard
 
     def get_configuration_dict() -> dict:
         """
@@ -117,7 +117,7 @@ else:
     from . import anki_utils
     from . import servicemanager
     from . import superfreetts
-    from . import gui
+    from .ui import gui
     from . import release_notes
     from . import version
 
@@ -174,7 +174,7 @@ else:
 
 
     # stats
-    from . import stats
+    from .core import stats
 # from . import constants_events removed
     if not hasattr(sys, '_pytest_mode') and enable_stats_error_reporting:
         if configuration.enable_stats():
@@ -237,7 +237,7 @@ else:
                     return
 
                 _startup_popup_already_shown = True
-                from . import component_welcome
+                from .ui import component_welcome
 
                 welcome_dialog = component_welcome.WelcomeDialog(hyper_tts, aqt.mw)
                 welcome_dialog.exec()
@@ -252,7 +252,7 @@ else:
                 return
 
             _startup_popup_already_shown = True
-            from . import component_release_notes
+            from .ui import component_release_notes
 
             release_notes_dialog = component_release_notes.ReleaseNotesDialog(
                 hyper_tts,
@@ -280,7 +280,7 @@ else:
             # nhưng guard session chặn mở dialog thứ hai
             _welcome_popup_already_shown = True
 
-            from . import component_welcome
+            from .ui import component_welcome
 
             welcome_dialog = component_welcome.WelcomeDialog(hyper_tts, aqt.mw)
             result = welcome_dialog.exec()

@@ -6,10 +6,10 @@ import threading
 import aqt.sound
 from typing import List
 
-from .. import voice
-from .. import service
+from ..core import voice
+from ..core import service
 from .. import constants
-from .. import languages
+from ..core import languages
 from .. import logging_utils
 logger = logging_utils.get_child_logger(__name__)
 

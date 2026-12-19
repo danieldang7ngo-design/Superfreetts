@@ -22,12 +22,12 @@ from typing import Any, List, Optional, Tuple
 
 from .. import constants
 from ..config import config_models
-from .. import errors
-from .. import voice as voice_module
-from .. import text_utils
-from .. import context
+from ..core import errors
+from ..core import voice as voice_module
+from ..core import text_utils
+from ..core import context
 from .. import logging_utils
-from .. import performance_tracker
+from ..core import performance_tracker
 from . import note_audio_updater
 
 logger = logging_utils.get_child_logger(__name__)
