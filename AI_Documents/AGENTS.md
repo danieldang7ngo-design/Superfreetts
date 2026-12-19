@@ -74,7 +74,18 @@ Otherwise AGENTS.md covers 90% of tasks.
 **Add a new free TTS engine:**
 1. Create `superfreetts_addon/services/service_yourengine.py`, inherit `ServiceBase`.
 2. Set `service_fee = constants.ServiceFee.free`.
-3. Done — `ServiceManager` auto-discovers it, no manual registration.
+3. Remote engine (network only — EdgeTTS, GoogleTranslate, dictionary services):
+   done. `ServiceManager` auto-discovers every `services/service_*.py`; no manual
+   registration.
+4. Local engine (own subprocess pool + install dialog): also add one row to the
+   per-engine tables in `superfreetts_addon/engine_registry.py` (pool, RAM estimate,
+   chunk size, `EXPENSIVE_SERVICES`, priority if needed) and one handler/button
+   row in `superfreetts_addon/component_service_setup.py` (`_SETUP_HANDLERS` /
+   `FILE_SETUP_BUTTONS` / `DIRECTORY_SETUP_BUTTONS`) plus its install dialog
+   module (`component_*_manager.py` / `component_*_setup.py`).
+5. A new Settings tab is not an engine: add one row to `SETTINGS_TABS` in
+   `component_settings.py`. Full walkthrough with line numbers:
+   `AI_Documents/ARCHITECTURE.md`.
 
 **Change EdgeTTS worker count locally (never in committed source):**
 create `superfreetts_addon/_local_override.py` containing `EDGETTS_MAX_WORKERS = <n>`.
@@ -83,7 +94,7 @@ so the shipped cap stays 3. Don't edit `batch_constants.py` directly.
 
 **Tests:**
 ```
-python -m pytest tests/ -q --tb=short       # all (~300, 6s)
+python -m pytest tests/ -q --tb=short       # all (1190 passed, 1 skipped, ~13s; 2026-12-19)
 python -m pytest tests/test_batch_flow.py   # single file
 python -m pytest tests/ -q --cov=superfreetts_addon --cov-report=json:coverage.json
 python scripts/check_critical_coverage.py coverage.json

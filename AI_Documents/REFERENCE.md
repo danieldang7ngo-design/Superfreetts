@@ -21,11 +21,17 @@ config_models  batch_executor    audio_file_store
          EdgeTTS  Piper  Kokoro  MMS …
 ```
 
+Per-engine tables live in `engine_registry.py`. The Settings dialog is driven
+by `SETTINGS_TABS` in `component_settings.py`. Engine setup buttons and dialogs
+live in `component_service_setup.py`. Theme CSS and colour tokens live in
+`gui_theme.py` (re-exported by `gui_utils.py`).
+
 ## 2. Data Flows
 
 ### Batch
 ```
-component_batch.py → SuperFreeTTS.process_batch_audio()
+component_batch_preview.py → SuperFreeTTS.prepare_batch_audio_generation() /
+  generate_prepared_batch_audio() / apply_generated_batch_audio_chunk()
   → BatchOrchestrator
     Phase 1: extract field text (source_text_resolver), clean
              (text_utils), resolve voice (audio_generator)
@@ -77,7 +83,7 @@ Registered in `constants.py` (`GRAPHICS_ICON_*`), wired to buttons in
 ## 5. Test Suite
 
 ```powershell
-python -m pytest tests/ -q --tb=short                  # all (420 passed, ~6s)
+python -m pytest tests/ -q --tb=short                  # all (1190 passed, 1 skipped, ~13s; 2026-12-19)
 python -m pytest tests/test_batch_cache_dedup.py -v     # single file
 # use the venv on this box: system python lacks pytest-cov
 .venv/bin/python -m pytest tests/ -q --cov=superfreetts_addon --cov-report=json:coverage.json
@@ -115,7 +121,6 @@ directly.
 |------|------|
 | `batch_constants.py` | Worker caps, timeouts, GC |
 | `batch_progress_ui.py` | Batch progress/status UI |
-| `batch_state_manager.py` | DEPRECATED — unused; live checkpoint is `batch_executor.CheckpointManager` |
 | `services/process_pool.py` | Local-engine process pool, IPC deadlines, kill/retry |
 | `system_utils.py` | CPU detection, available-RAM detection, thread budget |
 | `performance_tracker.py` | Latency tracking |
@@ -126,17 +131,16 @@ directly.
 | `source_text_resolver.py` | Template expansion |
 | `text_utils.py` | HTML/cloze/bracket strip |
 | `engine_manager.py` / `mms_engine_manager.py` | Engine lifecycle (general/MMS) |
-| `sherpa_manager.py` | Sherpa-ONNX manager |
 | `downloader.py / resource_manager.py` | Model downloads |
 | `download_sources.py` | Pinned URLs, sizes and integrity fingerprints |
 | `http_utils.py` | Shared HTTP timeout / `AudioNotFoundError` mapping |
-| `job_pipeline.py` | Async job pipeline |
 | `languages.py` | AudioLanguage enum |
 | `options.py` | AudioFormat enum |
 | `errors.py` | Exception hierarchy + ErrorManager |
 | `tts_orchestrator.py` | Engine config, pool scaling |
+| `engine_registry.py` | Single source for per-engine tables: pools, RAM, chunk size, setup set, priority |
+| `gui_theme.py` | Theme colour tokens and QSS stylesheet builders (re-exported by `gui_utils.py`) |
 | `ttsplayer.py` | Realtime TTS player |
-| `ui_controller.py` | UI orchestration |
 | `release_notes.py` | Release notes |
 | `version.py` | Version constant |
 
@@ -146,7 +150,7 @@ directly.
 |-------|-------|
 | Batch | `component_batch.py`, `component_batch_preview.py` |
 | Settings | `component_settings.py`, `component_services.py`, `component_preferences.py` |
-| Engine setup | `component_piper_setup.py`, `component_piper_manager.py`, `component_kokoro_manager.py`, `component_mms_manager.py`, `component_supertonic_setup.py`, `component_supertonic_voice_manager.py` |
+| Engine setup | `component_piper_setup.py`, `component_piper_manager.py`, `component_kokoro_manager.py`, `component_mms_manager.py`, `component_supertonic_setup.py`, `component_supertonic_voice_manager.py`, `component_service_setup.py` |
 | Voice/realtime | `component_voiceselection.py`, `component_realtime.py`, `component_realtime_source.py`, `component_realtime_side.py` |
 | Mapping | `component_presetmappingrules.py`, `component_mappingrule.py`, `component_choosepreset.py` |
 | Note fields | `component_source.py`, `component_target.py`, `component_text_processing.py`, `component_label_preview.py` |
