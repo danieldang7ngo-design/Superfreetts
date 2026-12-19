@@ -101,6 +101,7 @@ class FakeHyperTTS:
         self.lang = lang
         self.voices = build_voices() if voices is None else voices
         self.played = []
+        self.locate_calls = []
         self.error_manager = MagicMock()
         self.anki_utils = MagicMock()
         self.anki_utils.run_on_main.side_effect = lambda callback, *a, **k: callback(*a, **k)
@@ -113,6 +114,7 @@ class FakeHyperTTS:
         self.save_calls = []
 
     def _locate_voice(self, voice_id):
+        self.locate_calls.append(voice_id)
         for voice in self.voices:
             if voice.voice_id == voice_id:
                 return voice
@@ -629,6 +631,7 @@ def test_load_model_selects_the_saved_voice_and_its_options(component):
 
     component.load_model(model)
 
+    assert component.voice_options_widgets["voice_option_device"].currentText() == "cuda"
     assert component.get_model() is model
     assert component.voices_combobox.currentText().startswith("German")
     assert component.current_voice_options["device"] == "cuda"
@@ -637,7 +640,7 @@ def test_load_model_selects_the_saved_voice_and_its_options(component):
 
 
 @pytest.mark.unit
-def test_load_model_keeps_a_well_formed_voice_that_cannot_be_located(component, changes):
+def test_load_model_keeps_a_well_formed_voice_that_cannot_be_located(component, changes, monkeypatch):
     """A voice that is unavailable *right now* must not be replaced.
 
     Opening a preset whose Piper service is temporarily disabled used to
@@ -648,6 +651,8 @@ def test_load_model_keeps_a_well_formed_voice_that_cannot_be_located(component, 
     saved_id = TtsVoiceId_v3(voice_key={"id": "removed"}, service="EdgeTTS")
     model.set_voice(config_models.VoiceWithOptions(saved_id, {}))
     changes.reset_mock()  # draw() already reported the initial default voice
+    fake_logger = MagicMock()
+    monkeypatch.setattr(component_voiceselection, "logger", fake_logger)
 
     component.load_model(model)
 
@@ -658,6 +663,37 @@ def test_load_model_keeps_a_well_formed_voice_that_cannot_be_located(component, 
     assert component.voices_combobox.currentText().startswith("English")
     # Merely opening the preset must not mark the batch model as changed.
     assert changes.call_count == 0
+    logged = " ".join(str(call.args[0]) for call in fake_logger.warning.call_args_list)
+    assert "Voice not found for preset" in logged
+
+
+@pytest.mark.unit
+def test_load_model_keeps_voice_selected_at_index_zero(component, hypertts):
+    alpha = component.voice_list[0]
+    model = config_models.VoiceSelectionSingle()
+    model.set_voice(config_models.VoiceWithOptions(alpha.voice_id, {}))
+
+    component.load_model(copy.deepcopy(model))
+
+    assert hypertts.locate_calls == [alpha.voice_id]
+    assert component.voice_selection_model is not None
+    assert component.voice_selection_model.voice.voice_id == alpha.voice_id
+    component.voice_selection_model.validate()
+
+
+@pytest.mark.unit
+def test_redraw_selected_voices_skips_unresolvable_voice(component):
+    alpha = component.voice_list[0]
+    ghost_id = TtsVoiceId_v3(voice_key={"id": "ghost"}, service="EdgeTTS")
+    selection = config_models.VoiceSelectionRandom()
+    selection.add_voice(config_models.VoiceWithOptionsRandom(alpha.voice_id, {}))
+    selection.add_voice(config_models.VoiceWithOptionsRandom(ghost_id, {}))
+    component.voice_selection_model = selection
+
+    component.redraw_selected_voices()  # must not raise VoiceIdNotFound
+
+    # One surviving random voice -> label + weight + remove button.
+    assert component.voice_list_grid_layout.count() == 3
 
 
 def _rebuilt_sonia():
@@ -759,10 +795,12 @@ def test_load_model_refreshes_the_list_when_the_filters_already_match(qt, change
 
 
 @pytest.mark.unit
-def test_load_model_repairs_a_structurally_broken_voice(component, changes):
+def test_load_model_repairs_a_structurally_broken_voice(component, changes, monkeypatch):
     model = config_models.VoiceSelectionSingle()
     model.set_voice(config_models.VoiceWithOptions(TtsVoiceId_v3(voice_key="", service=""), {}))
     changes.reset_mock()  # draw() already reported the initial default voice
+    fake_logger = MagicMock()
+    monkeypatch.setattr(component_voiceselection, "logger", fake_logger)
 
     component.load_model(model)
 
@@ -773,6 +811,9 @@ def test_load_model_repairs_a_structurally_broken_voice(component, changes):
     # A repaired preset must be reported so ComponentBatch stores the fix.
     assert changes.call_count == 1
     assert changes.call_args[0][0] is repaired
+    # The repair is a fallback, not silence: it must be logged for support.
+    logged = " ".join(str(call.args[0]) for call in fake_logger.warning.call_args_list)
+    assert "missing or malformed" in logged
 
 
 @pytest.mark.unit

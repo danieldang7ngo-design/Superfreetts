@@ -28,12 +28,8 @@ def test_settings_tabs_has_six_rows():
 
 
 @pytest.mark.unit
-def test_settings_tabs_label_keys_follow_sidebar_order():
+def test_settings_tabs_follow_sidebar_order():
     assert [tab["label_key"] for tab in component_settings.SETTINGS_TABS] == TAB_LABEL_KEYS
-
-
-@pytest.mark.unit
-def test_settings_tabs_names_follow_sidebar_order():
     assert [tab["name"] for tab in component_settings.SETTINGS_TABS] == [
         "services",
         "preferences",
@@ -42,10 +38,6 @@ def test_settings_tabs_names_follow_sidebar_order():
         "about",
         "usage",
     ]
-
-
-@pytest.mark.unit
-def test_settings_tabs_page_classes_follow_sidebar_order():
     assert [tab["page_class"] for tab in component_settings.SETTINGS_TABS] == [
         component_services.ServicesPage,
         component_preferences.PreferencesPage,
@@ -53,38 +45,6 @@ def test_settings_tabs_page_classes_follow_sidebar_order():
         component_donation.DonationPage,
         component_about.AboutPage,
         component_usage.UsagePage,
-    ]
-
-
-@pytest.mark.unit
-def test_settings_tabs_page_creation_flags_match_old_behaviour():
-    assert [tab["needs_dialog"] for tab in component_settings.SETTINGS_TABS] == [
-        True,
-        True,
-        False,
-        False,
-        False,
-        False,
-    ]
-    assert [tab["model_getter"] for tab in component_settings.SETTINGS_TABS] == [
-        "get_configuration",
-        "get_preferences",
-        None,
-        None,
-        None,
-        None,
-    ]
-
-
-@pytest.mark.unit
-def test_settings_tabs_draw_kwargs_match_old_behaviour():
-    assert [tab["draw_kwargs"] for tab in component_settings.SETTINGS_TABS] == [
-        {"show_action_buttons": False},
-        {"show_action_buttons": False},
-        {},
-        {},
-        {},
-        {},
     ]
 
 

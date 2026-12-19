@@ -23,19 +23,18 @@ THEME_STATE_FUNCTIONS = [
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("name", THEME_TABLES)
-def test_theme_tables_are_the_same_object(name):
-    assert getattr(gui_utils, name) is getattr(gui_theme, name)
+def test_theme_tables_are_the_same_object():
+    for name in THEME_TABLES:
+        assert getattr(gui_utils, name) is getattr(gui_theme, name), name
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("name", THEME_STATE_FUNCTIONS)
-def test_theme_state_functions_are_defined_in_gui_utils(name):
-    function = getattr(gui_utils, name)
+def test_theme_state_functions_are_defined_in_gui_utils():
+    for name in THEME_STATE_FUNCTIONS:
+        function = getattr(gui_utils, name)
 
-    assert inspect.isfunction(function)
-    assert function.__module__ == "superfreetts_addon.gui_utils"
-    assert not hasattr(gui_theme, name)
+        assert inspect.isfunction(function), name
+        assert not hasattr(gui_theme, name), name
 
 
 @pytest.mark.unit

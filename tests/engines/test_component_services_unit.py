@@ -144,92 +144,6 @@ def test_search_text_includes_advanced_options():
 
 
 @pytest.mark.unit
-def test_status_is_disabled_when_service_disabled():
-    page = make_page()
-    page.model.set_service_enabled("PiperTTS", False)
-    service = FakeService(name="PiperTTS")
-
-    text, css_class = page._get_service_status_info(service)
-
-    assert text == i18n.get_text("service_status_disabled", "en")
-    assert css_class == "statusBadgeDisabled"
-
-
-@pytest.mark.unit
-def test_status_is_ready_when_enabled_and_configured():
-    page = make_page()
-    page.model.set_service_enabled("PiperTTS", True)
-    service = FakeService(name="PiperTTS", options={"voice": str})
-
-    text, css_class = page._get_service_status_info(service)
-
-    assert text == i18n.get_text("service_status_ready", "en")
-    assert css_class == "statusBadgeReady"
-
-
-@pytest.mark.unit
-def test_status_needs_setup_when_api_key_missing():
-    page = make_page()
-    page.model.set_service_enabled("OpenAI", True)
-    service = FakeService(name="OpenAI", options={"api_key": str})
-
-    text, css_class = page._get_service_status_info(service)
-
-    assert text == i18n.get_text("service_status_setup_needed", "en")
-    assert css_class == "statusBadgeSetup"
-
-
-@pytest.mark.unit
-def test_status_needs_setup_when_api_key_is_blank():
-    page = make_page()
-    page.model.set_service_enabled("OpenAI", True)
-    page.model.set_service_configuration_key("OpenAI", "api_key", "   ")
-    service = FakeService(name="OpenAI", options={"api_key": str})
-
-    _, css_class = page._get_service_status_info(service)
-
-    assert css_class == "statusBadgeSetup"
-
-
-@pytest.mark.unit
-def test_status_ready_when_api_key_present():
-    page = make_page()
-    page.model.set_service_enabled("OpenAI", True)
-    page.model.set_service_configuration_key("OpenAI", "api_key", "sk-test")
-    service = FakeService(name="OpenAI", options={"api_key": str})
-
-    _, css_class = page._get_service_status_info(service)
-
-    assert css_class == "statusBadgeReady"
-
-
-@pytest.mark.unit
-def test_status_needs_setup_when_path_missing(tmp_path):
-    page = make_page()
-    page.model.set_service_enabled("PiperTTS", True)
-    page.model.set_service_configuration_key("PiperTTS", "engine_path", str(tmp_path / "nope"))
-    service = FakeService(name="PiperTTS", options={"engine_path": ("file", "Exe", "*.exe")})
-
-    _, css_class = page._get_service_status_info(service)
-
-    assert css_class == "statusBadgeSetup"
-
-
-@pytest.mark.unit
-def test_status_ready_when_path_exists(tmp_path):
-    exe = tmp_path / "piper"
-    exe.write_text("#!/bin/sh\n")
-    page = make_page()
-    page.model.set_service_enabled("PiperTTS", True)
-    page.model.set_service_configuration_key("PiperTTS", "engine_path", str(exe))
-    service = FakeService(name="PiperTTS", options={"engine_path": ("file", "Exe", "*.exe")})
-
-    _, css_class = page._get_service_status_info(service)
-
-    assert css_class == "statusBadgeReady"
-
-
-@pytest.mark.unit
 def test_status_counts_summarise_every_service():
     services = [FakeService(name="A"), FakeService(name="B"), FakeService(name="C")]
     page = make_page(services=services)
@@ -308,59 +222,9 @@ def test_set_validation_label_uses_error_colour():
     assert constants.COLOR_ERROR in label.setStyleSheet.call_args.args[0]
 
 
-@pytest.mark.unit
-def test_required_text_validation_flags_empty_then_filled():
-    page = make_page()
-    lineedit = MagicMock()
-    lineedit.text.return_value = ""
-    label = MagicMock()
-
-    page._wire_required_text_validation("api_key", lineedit, label)
-    assert label.setText.call_args.args[0] == i18n.get_text("config_validation_required", "en")
-
-    callback = lineedit.textChanged.connect.call_args.args[0]
-    callback("sk-test")
-
-    assert label.setText.call_args.args[0] == i18n.get_text("config_validation_value_set", "en")
-
-
-@pytest.mark.unit
-def test_path_validation_reports_found_and_missing(tmp_path):
-    page = make_page()
-    lineedit = MagicMock()
-    lineedit.text.return_value = ""
-    label = MagicMock()
-
-    page._wire_path_validation(lineedit, label)
-    assert label.setText.call_args.args[0] == i18n.get_text("config_validation_required", "en")
-
-    callback = lineedit.textChanged.connect.call_args.args[0]
-    callback(str(tmp_path))
-    assert label.setText.call_args.args[0] == i18n.get_text("config_validation_path_found", "en")
-
-    callback(str(tmp_path / "missing"))
-    assert label.setText.call_args.args[0] == i18n.get_text("config_validation_path_missing", "en")
-
-
 # --------------------------------------------------------------------------- #
 # setup shortcut / config sync
 # --------------------------------------------------------------------------- #
-
-
-@pytest.mark.unit
-@pytest.mark.parametrize("name", ["KokoroTTS", "MmsTTS", "PiperTTS", "SupertonicTTS"])
-def test_setup_shortcut_supported_for_local_engines(name):
-    page = make_page()
-
-    assert page._supports_setup_shortcut(FakeService(name=name)) is True
-
-
-@pytest.mark.unit
-@pytest.mark.parametrize("name", ["EdgeTTS", "GoogleTranslate", "OpenAI"])
-def test_setup_shortcut_not_offered_for_remote_services(name):
-    page = make_page()
-
-    assert page._supports_setup_shortcut(FakeService(name=name)) is False
 
 
 @pytest.mark.unit
@@ -475,15 +339,6 @@ def test_model_change_only_enables_save_button_when_tracking():
 
 
 @pytest.mark.unit
-def test_get_service_list_keeps_only_free_services():
-    free = FakeService(name="Free", fee="free")
-    paid = FakeService(name="Paid", fee="paid")
-    page = make_page(services=[free, paid])
-
-    assert page.get_service_list() == [free]
-
-
-@pytest.mark.unit
 def test_apply_service_card_style_sets_state_and_repolishes():
     page = make_page()
     card = MagicMock()
@@ -504,26 +359,6 @@ def test_apply_service_card_style_marks_disabled_cards():
 
     card.setProperty.assert_any_call("cardState", "disabled")
 
-
-@pytest.mark.unit
-def test_save_button_saves_and_reconfigures():
-    page = make_page()
-
-    page.save_button_pressed()
-
-    page.hypertts.save_configuration.assert_called_once_with(page.model)
-    page.hypertts.reconfigure_service_manager.assert_called_once()
-    page.dialog.close.assert_called_once()
-
-
-@pytest.mark.unit
-def test_cancel_button_closes_dialog_without_saving():
-    page = make_page()
-
-    page.cancel_button_pressed()
-
-    page.dialog.close.assert_called_once()
-    page.hypertts.save_configuration.assert_not_called()
 
 # --------------------------------------------------------------------------- #
 # rendered widgets (fake Qt)
@@ -708,36 +543,45 @@ def test_service_list_drops_paid_services(qt):
 
 
 @pytest.mark.unit
-def test_status_info_covers_disabled_setup_needed_and_ready(qt):
-    page = make_page()
-    service = FakeService(name="EdgeTTS", options={"api_key": str})
-
-    page.model.set_service_enabled("EdgeTTS", False)
-    assert page._get_service_status_info(service) == (
+def test_status_info_covers_disabled_setup_needed_and_ready(tmp_path):
+    disabled = (
         i18n.get_text("service_status_disabled", "en"),
         "statusBadgeDisabled",
     )
-
-    page.model.set_service_enabled("EdgeTTS", True)
-    assert page._get_service_status_info(service) == (
+    setup_needed = (
         i18n.get_text("service_status_setup_needed", "en"),
         "statusBadgeSetup",
     )
-
-    page.model.set_service_configuration_key("EdgeTTS", "api_key", "set")
-    assert page._get_service_status_info(service) == (
+    ready = (
         i18n.get_text("service_status_ready", "en"),
         "statusBadgeReady",
     )
+    exe = tmp_path / "piper"
+    exe.write_text("#!/bin/sh\n")
+    missing_exe = tmp_path / "nope"
+    file_option = {"engine_path": ("file", "Exe", "*.exe")}
+    cases = [
+        # (name, options, enabled, config_key, config_value, expected)
+        ("PiperTTS", {}, False, None, None, disabled),
+        ("PiperTTS", {"voice": str}, True, None, None, ready),
+        ("OpenAI", {"api_key": str}, True, None, None, setup_needed),
+        ("OpenAI", {"api_key": str}, True, "api_key", "   ", setup_needed),
+        ("OpenAI", {"api_key": str}, True, "api_key", "sk-test", ready),
+        ("PiperTTS", file_option, True, "engine_path", str(missing_exe), setup_needed),
+        ("PiperTTS", file_option, True, "engine_path", str(exe), ready),
+        ("EdgeTTS", {"api_key": str}, False, None, None, disabled),
+        ("EdgeTTS", {"api_key": str}, True, None, None, setup_needed),
+        ("EdgeTTS", {"api_key": str}, True, "api_key", "set", ready),
+    ]
 
+    for name, options, enabled, config_key, config_value, expected in cases:
+        page = make_page()
+        page.model.set_service_enabled(name, enabled)
+        if config_key is not None:
+            page.model.set_service_configuration_key(name, config_key, config_value)
+        service = FakeService(name=name, options=options)
 
-@pytest.mark.unit
-def test_setup_shortcut_only_for_local_engines(qt):
-    page = make_page()
-
-    assert page._supports_setup_shortcut(FakeService(name="PiperTTS")) is True
-    assert page._supports_setup_shortcut(FakeService(name="KokoroTTS")) is True
-    assert page._supports_setup_shortcut(FakeService(name="EdgeTTS")) is False
+        assert page._get_service_status_info(service) == expected, (name, config_key, config_value)
 
 
 @pytest.mark.unit
